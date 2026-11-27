@@ -1,7 +1,8 @@
 // Ajusta o index.html exportado para o site funcionar como "app" na tela de início do iPhone/Android.
 // Uso: node scripts/web-pwa.mjs dist
-import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { copyFileSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 
 const dir = process.argv[2] ?? 'dist';
 const base = process.env.EXPO_PUBLIC_BASE_URL ?? '';
@@ -34,6 +35,27 @@ const frameRedirect = `<script>
         } catch (e) {}
       })();
     </script>`;
+
+// Service worker: a versão web abre sem internet depois da primeira visita (não roda dentro da moldura).
+// Lista de arquivos para o service worker guardar (todo o JS/CSS e as fontes), e uma versão do build.
+function walk(dirPath) {
+  return readdirSync(dirPath).flatMap((name) => {
+    const full = join(dirPath, name);
+    return statSync(full).isDirectory() ? walk(full) : [full];
+  });
+}
+const precache = walk(dir)
+  .map((file) => relative(dir, file).split('\\').join('/'))
+  .filter((path) => /\.(js|css|ttf|woff2?|png|ico)$/.test(path) && !path.endsWith('sw.js') && !path.endsWith('.ttf.png'));
+writeFileSync(join(dir, 'precache.json'), JSON.stringify(precache));
+const version = createHash('sha1').update(precache.join('|')).digest('hex').slice(0, 10);
+
+const swRegister = `<script>
+      if ('serviceWorker' in navigator && window.top === window.self) {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('${base}/sw.js?v=${version}', { scope: '${base}/' }).catch(function () {}); });
+      }
+    </script>`;
+if (!html.includes('serviceWorker')) html = html.replace('</body>', `  ${swRegister}\n</body>`);
 
 if (!html.includes('rel="manifest"')) html = html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    ${frameRedirect}`).replace('</head>', `    ${tags}\n  </head>`);
 html = html.replace('<html lang="en">', '<html lang="pt-BR">');

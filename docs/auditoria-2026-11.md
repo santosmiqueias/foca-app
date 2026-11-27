@@ -239,3 +239,45 @@ Legenda: **✅ Confirmado** = está no código (arquivo e trecho citados). **�
 **Fase 3 — futuro (retenção e crescimento)**
 16 (ritual), depois 15 (plano de revisão) e 18 (matérias), depois 17 (turmas), 20, 21, 22 e 27. Quando houver orçamento e público: 24, 25, 26 e 30.
 *Por que nessa ordem:* o ritual é o mais barato e mede constância; o plano de revisão usa os dados de matérias; turmas é o maior esforço e depende de o app já reter bem.
+
+---
+
+## Status da implementação (27/11/2026)
+
+| # | Sugestão | Status |
+|---|---|---|
+| 1 | CI com tsc + lint + testes antes de publicar | ✅ `ci.yml` (checks → web + e2e → deploy) |
+| 2 | Avisar palpite de data + chips tocáveis | ✅ `QuickAdd.tsx` |
+| 3 | Sincronizar ao voltar para o app + virada do dia | ✅ `DataProvider.tsx` (AppState, online, timer da meia-noite) |
+| 4 | Reconciliar lembretes (multiaparelho, limite do iOS) | ✅ `reminderPlan.ts` + `notifications.ts` |
+| 5 | Parser ampliado + matéria automática | ✅ `parser.ts` (46 testes) |
+| 6 | Fila offline com IDs do cliente + `updated_at` | ✅ `sync.ts` + migração 0003 |
+| 7 | Horário dos lembretes e antecedência para provas | ✅ Perfil e onboarding |
+| 8 | Importar só as fontes usadas | ✅ 18 → 5 arquivos da Inter |
+| 9 | Perfil: nome, estado real dos lembretes, tema | ✅ |
+| 10 | Permissão de notificação com contexto | ✅ `NotificationPrompt` + onboarding |
+| 11 | Timer do foco persistente | ✅ |
+| 12 | Monitoramento de erros + Error Boundary | ✅ tabela `error_logs` (Sentry fica opcional: exige conta) |
+| 13 | CAPTCHA, senhas vazadas e SMTP próprio | ⏳ Depende de configuração no painel (abaixo) |
+| 14 | Onboarding de 3 telas | ✅ `onboarding.tsx` |
+| 15 | Plano de revisão automático | ✅ `study_blocks` + Hoje + Foco |
+| 16 | Ritual diário + resumo semanal + sequência flexível | ✅ `ritual.tsx`, `weekly.tsx`, `stats.ts` |
+| 17 | Turmas | ✅ `groups.tsx` + RLS testada |
+| 18 | Tabela `subjects` | ✅ `subjects.tsx` |
+| 19 | Analytics de eventos mínimos | ✅ tabela `events` |
+| 20 | Índice parcial + sync incremental | ✅ migração 0003 |
+| 21 | Busca e ações em lote | ✅ `tasks.tsx` |
+| 22 | Horário opcional na tarefa | ✅ parser, formulário e lembrete 1h antes |
+| 23 | Exportar dados + exclusão forte | ✅ Perfil |
+| 24 | Service worker (web offline) | ✅ `public/sw.js` |
+| 25 | Push na web | ⏸️ Adiado: exige servidor de push (VAPID + Edge Function + agendador) |
+| 26 | Widget na tela inicial | ⏸️ Adiado: exige build nativo próprio e conta Apple paga para testar no iPhone |
+| 27 | Teste de ponta a ponta no CI | ✅ `e2e/smoke.cjs` (23 verificações) |
+| 28 | Workflow do Expo Go sem `--force` | ✅ |
+| 29 | Evitar pausa do Supabase gratuito | ✅ `keepalive.yml` |
+| 30 | Entrar com Apple | ⏸️ Adiado: exige conta Apple paga (botão removido a pedido) |
+
+### O que depende do dono do projeto
+- **Supabase → Authentication → Attack Protection**: ligar CAPTCHA (Cloudflare Turnstile, gratuito) e a proteção contra senhas vazadas (pode exigir plano pago).
+- **Supabase → Authentication → SMTP Settings**: configurar um envio próprio (ex.: Resend) antes de divulgar o app.
+- **GitHub → Settings → Secrets → `EXPO_TOKEN`**: para publicar no Expo Go automaticamente.

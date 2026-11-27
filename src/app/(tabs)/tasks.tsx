@@ -1,14 +1,18 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KindBadge } from '@/components/KindBadge';
 import { Screen } from '@/components/Screen';
 import { TaskSection } from '@/components/TaskSection';
-import { Card, Chip, Icon, Text } from '@/components/ui';
-import { daysUntil, fromISODate } from '@/lib/dates';
+import { Button, Card, Chip, Icon, Text } from '@/components/ui';
+import { daysUntil, fromISODate, relativeDateLabel } from '@/lib/dates';
+import { normalize } from '@/lib/parser';
 import type { Task, TaskKind } from '@/lib/types';
+import { useAuth } from '@/providers/AuthProvider';
 import { useData } from '@/providers/DataProvider';
-import { radius, spacing, useAppTheme } from '@/theme';
+import { useUndo } from '@/providers/UndoProvider';
+import { fonts, radius, spacing, touchTarget, useAppTheme } from '@/theme';
 
 type Status = 'pendentes' | 'concluidas';
 
@@ -25,37 +29,80 @@ function groupLabel(task: Task) {
 export default function Tasks() {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { tasks, refresh } = useData();
+  const { user } = useAuth();
+  const { tasks, subjects: subjectList, refresh, bulk, toggleTask, restoreTask, updateTask } = useData();
+  const { show } = useUndo();
   const [status, setStatus] = useState<Status>('pendentes');
   const [kind, setKind] = useState<TaskKind | 'todas'>('todas');
   const [subject, setSubject] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
-  const subjects = useMemo(() => Array.from(new Set(tasks.map((task) => task.subject).filter(Boolean) as string[])).sort(), [tasks]);
+  const subjects = useMemo(() => {
+    const names = Array.from(new Set([...subjectList.map((s) => s.name), ...(tasks.map((task) => task.subject).filter(Boolean) as string[])]));
+    return names.sort((a, b) => a.localeCompare(b, 'pt-BR')).map((name) => ({ name, color: subjectList.find((s) => s.name.toLowerCase() === name.toLowerCase())?.color }));
+  }, [tasks, subjectList]);
 
-  const groups = useMemo(() => {
-    const filtered = tasks
+  const filtered = useMemo(() => {
+    const term = normalize(query.trim());
+    return tasks
       .filter((task) => (status === 'pendentes' ? !task.done : task.done))
       .filter((task) => kind === 'todas' || task.kind === kind)
-      .filter((task) => !subject || task.subject === subject);
-    const ordered = status === 'concluidas' ? [...filtered].sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? '')) : filtered;
-    if (status === 'concluidas') return [{ title: 'Concluídas', items: ordered }];
+      .filter((task) => !subject || task.subject?.toLowerCase() === subject.toLowerCase())
+      .filter((task) => !term || normalize(`${task.title} ${task.subject ?? ''} ${task.notes ?? ''} ${task.group_name ?? ''}`).includes(term));
+  }, [tasks, status, kind, subject, query]);
+
+  const groups = useMemo(() => {
+    if (status === 'concluidas') return [{ title: 'Concluídas', items: [...filtered].sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? '')) }];
     const map = new Map<string, Task[]>();
-    ordered.forEach((task) => {
+    filtered.forEach((task) => {
       const label = groupLabel(task);
       map.set(label, [...(map.get(label) ?? []), task]);
     });
     return Array.from(map, ([title, items]) => ({ title, items }));
-  }, [tasks, status, kind, subject]);
+  }, [filtered, status]);
 
   const pendingCount = tasks.filter((task) => !task.done).length;
   const doneCount = tasks.length - pendingCount;
-  const empty = groups.every((group) => group.items.length === 0);
+
+  function toggleSelect(id: string) {
+    setSelected((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
+  }
+
+  async function runBulk(action: 'complete' | 'postpone' | 'delete') {
+    const ids = [...selected];
+    const before = tasks.filter((t) => ids.includes(t.id));
+    await bulk(ids, action);
+    setSelected([]);
+    setSelecting(false);
+    const label = action === 'complete' ? 'concluídas' : action === 'postpone' ? 'adiadas para amanhã' : 'excluídas';
+    show(`${ids.length} ${ids.length === 1 ? 'tarefa' : 'tarefas'} ${label}.`, {
+      onUndo: async () => {
+        for (const task of before) {
+          if (action === 'complete') await toggleTask(task.id, task.done);
+          if (action === 'postpone') await updateTask(task.id, { due_date: task.due_date });
+          if (action === 'delete' && task.source !== 'group') await restoreTask(task);
+        }
+      },
+    });
+  }
 
   return (
     <View style={{ flex: 1 }}>
       <Screen refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await refresh(); setRefreshing(false); }}>
-        <Text variant="hero">Tarefas</Text>
+        <View style={styles.titleRow}>
+          <Text variant="hero" accessibilityRole="header">Tarefas</Text>
+          <Button label={selecting ? 'Cancelar' : 'Selecionar'} variant="ghost" size="md" onPress={() => { setSelecting(!selecting); setSelected([]); }} />
+        </View>
+
+        <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Icon name="search" size={16} color={colors.textMuted} />
+          <TextInput value={query} onChangeText={setQuery} placeholder="Buscar por tarefa, matéria ou anotação" placeholderTextColor={colors.textMuted}
+            style={[styles.searchInput, { color: colors.text }]} accessibilityLabel="Buscar tarefas" returnKeyType="search" />
+          {query ? <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Limpar busca"><Icon name="close" size={16} color={colors.textMuted} /></Pressable> : null}
+        </View>
 
         <View style={[styles.segment, { backgroundColor: colors.surfaceAlt }]} accessibilityRole="tablist">
           {(['pendentes', 'concluidas'] as Status[]).map((item) => {
@@ -63,7 +110,7 @@ export default function Tasks() {
             return (
               <Pressable key={item} onPress={() => setStatus(item)} accessibilityRole="tab" accessibilityState={{ selected: active }}
                 style={[styles.segmentItem, active && { backgroundColor: colors.surface }]}>
-                <Text variant="bodyStrong" style={{ color: active ? colors.text : colors.textSecondary }}>
+                <Text variant="bodyStrong" numeric style={{ color: active ? colors.text : colors.textSecondary }}>
                   {item === 'pendentes' ? `Pendentes (${pendingCount})` : `Concluídas (${doneCount})`}
                 </Text>
               </Pressable>
@@ -71,45 +118,97 @@ export default function Tasks() {
           })}
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips}>
           <Chip label="Tudo" selected={kind === 'todas' && !subject} onPress={() => { setKind('todas'); setSubject(null); }} />
-          <Chip label="Provas" icon="school" color={colors.danger} selected={kind === 'prova'} onPress={() => setKind(kind === 'prova' ? 'todas' : 'prova')} />
-          <Chip label="Trabalhos" icon="note" color={colors.info} selected={kind === 'trabalho'} onPress={() => setKind(kind === 'trabalho' ? 'todas' : 'trabalho')} />
+          <Chip label="Provas" icon="school" selected={kind === 'prova'} onPress={() => setKind(kind === 'prova' ? 'todas' : 'prova')} />
+          <Chip label="Trabalhos" icon="note" selected={kind === 'trabalho'} onPress={() => setKind(kind === 'trabalho' ? 'todas' : 'trabalho')} />
           <Chip label="Tarefas" icon="tasks" selected={kind === 'tarefa'} onPress={() => setKind(kind === 'tarefa' ? 'todas' : 'tarefa')} />
           {subjects.map((item) => (
-            <Chip key={item} label={item} selected={subject === item} onPress={() => setSubject(subject === item ? null : item)} />
+            <Chip key={item.name} label={item.name} selected={subject === item.name} onPress={() => setSubject(subject === item.name ? null : item.name)} icon={item.color ? undefined : 'school'} color={item.color} />
           ))}
+          <Chip label="Matérias" icon="edit" onPress={() => router.push('/subjects')} />
         </ScrollView>
 
-        {groups.map((group) => (
-          <TaskSection key={group.title} title={group.title} tasks={group.items} tone={group.title === 'Atrasadas' ? 'danger' : 'default'} />
-        ))}
+        {selecting ? (
+          <View style={styles.list}>
+            {filtered.map((task) => {
+              const isSelected = selected.includes(task.id);
+              const locked = task.source === 'group' && task.created_by !== user?.id;
+              return (
+                <Pressable key={task.id} onPress={() => toggleSelect(task.id)} accessibilityRole="checkbox" accessibilityState={{ checked: isSelected }} accessibilityLabel={task.title}
+                  style={[styles.selectRow, { backgroundColor: isSelected ? colors.primarySoft : colors.surface, borderColor: isSelected ? colors.primary : colors.border }]}>
+                  <View style={[styles.box, { borderColor: isSelected ? colors.primary : colors.borderStrong, backgroundColor: isSelected ? colors.primary : 'transparent' }]}>
+                    {isSelected && <Icon name="check" size={14} color={colors.onPrimary} />}
+                  </View>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text variant="bodyStrong" numberOfLines={1}>{task.title}</Text>
+                    <View style={styles.meta}>
+                      {task.kind !== 'tarefa' && <KindBadge kind={task.kind} />}
+                      <Text variant="small" tone="muted" numeric>{relativeDateLabel(task.due_date)}</Text>
+                      {locked && <Text variant="small" tone="muted">· turma</Text>}
+                    </View>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : (
+          groups.map((group) => (
+            <TaskSection key={group.title} title={group.title.charAt(0).toUpperCase() + group.title.slice(1)} tasks={group.items} tone={group.title === 'Atrasadas' ? 'danger' : 'default'} />
+          ))
+        )}
 
-        {empty && (
+        {filtered.length === 0 && (
           <Card style={styles.empty}>
-            <Text variant="heading" center>{status === 'pendentes' ? 'Nenhuma pendência aqui 🎉' : 'Nada concluído ainda'}</Text>
+            <Text variant="heading" center>{query ? 'Nada encontrado' : status === 'pendentes' ? 'Nenhuma pendência aqui' : 'Nada concluído ainda'}</Text>
             <Text tone="secondary" center>
-              {status === 'pendentes' ? 'Toque no + para adicionar uma prova, um trabalho ou uma tarefa.' : 'Quando você concluir algo, aparece aqui.'}
+              {query ? 'Tente outra palavra ou limpe os filtros.' : status === 'pendentes' ? 'Toque no + para adicionar uma prova, um trabalho ou uma tarefa.' : 'Quando você concluir algo, aparece aqui.'}
             </Text>
           </Card>
         )}
       </Screen>
 
-      <Pressable
-        onPress={() => router.push('/task/new')}
-        accessibilityRole="button"
-        accessibilityLabel="Nova tarefa"
-        style={({ pressed }) => [styles.fab, { backgroundColor: pressed ? colors.primaryPressed : colors.primary, bottom: insets.bottom + 96 }]}>
-        <Icon name="add" size={28} color={colors.onPrimary} />
-      </Pressable>
+      {selecting ? (
+        <View style={[styles.bulkBar, { backgroundColor: colors.surface, borderColor: colors.border, bottom: insets.bottom + 88 }]}>
+          <Text variant="smallStrong" weight="semibold" numeric>{selected.length} {selected.length === 1 ? 'selecionada' : 'selecionadas'}</Text>
+          <View style={styles.bulkActions}>
+          <Button label="Concluir" size="md" icon="check" onPress={() => runBulk('complete')} disabled={!selected.length} style={styles.flex} />
+          <Button label="Amanhã" size="md" variant="secondary" onPress={() => runBulk('postpone')} disabled={!selected.length} style={styles.flex} />
+          <Pressable onPress={() => runBulk('delete')} disabled={!selected.length} accessibilityRole="button" accessibilityLabel="Excluir selecionadas"
+            style={[styles.iconBtn, { backgroundColor: colors.dangerSoft, opacity: selected.length ? 1 : 0.5 }]}>
+            <Icon name="trash" size={18} color={colors.danger} />
+          </Pressable>
+          </View>
+        </View>
+      ) : (
+        <Pressable
+          onPress={() => router.push('/task/new')}
+          accessibilityRole="button"
+          accessibilityLabel="Nova tarefa"
+          style={({ pressed }) => [styles.fab, { backgroundColor: pressed ? colors.primaryPressed : colors.primary, bottom: insets.bottom + 96 }]}>
+          <Icon name="add" size={28} color={colors.onPrimary} />
+        </Pressable>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: spacing.md, minHeight: touchTarget + 4 },
+  searchInput: { flex: 1, fontSize: 16, fontFamily: fonts.regular, paddingVertical: spacing.sm, ...(Platform.OS === 'web' ? { outlineStyle: 'none' as never } : null) },
   segment: { flexDirection: 'row', padding: 4, borderRadius: radius.md },
   segmentItem: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: radius.sm },
-  chips: { gap: spacing.sm, paddingRight: spacing.xl },
+  chipScroll: { flexGrow: 0 },
+  chips: { gap: spacing.sm, paddingRight: spacing.xl, alignItems: 'center' },
+  list: { gap: spacing.sm },
+  selectRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, minHeight: 60 },
+  box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   empty: { gap: spacing.sm, paddingVertical: spacing.xl },
-  fab: { position: 'absolute', right: spacing.xl, width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
+  fab: { position: 'absolute', right: spacing.xl, width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', elevation: 6, boxShadow: '0 8px 20px rgba(0,0,0,0.18)' },
+  bulkBar: { position: 'absolute', left: spacing.lg, right: spacing.lg, gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, boxShadow: '0 8px 24px rgba(0,0,0,0.12)' },
+  bulkActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  flex: { flex: 1 },
+  iconBtn: { width: touchTarget, height: touchTarget, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 });

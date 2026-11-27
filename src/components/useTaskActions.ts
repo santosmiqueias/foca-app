@@ -15,7 +15,7 @@ export function useTaskActions() {
   const toggle = useCallback((task: Task) => {
     if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     toggleTask(task.id)
-      .then(() => show(task.done ? 'Tarefa reaberta.' : 'Tarefa concluída.', { onUndo: () => { toggleTask(task.id).catch(offline); } }))
+      .then(() => show(task.done ? 'Tarefa reaberta.' : 'Tarefa concluída.', { onUndo: () => { toggleTask(task.id, task.done).catch(offline); } }))
       .catch(offline);
   }, [toggleTask, show, offline]);
 

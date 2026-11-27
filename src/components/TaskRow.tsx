@@ -15,11 +15,13 @@ interface Props {
   onPostpone?: (task: Task) => void;
   onDelete?: (task: Task) => void;
   showDate?: boolean;
+  subjectColor?: string;
+  pinned?: boolean;
 }
 
 const ACTION_WIDTH = 76;
 
-export const TaskRow = memo(function TaskRow({ task, onToggle, onPostpone, onDelete, showDate = true }: Props) {
+export const TaskRow = memo(function TaskRow({ task, onToggle, onPostpone, onDelete, showDate = true, subjectColor, pinned }: Props) {
   const { colors } = useAppTheme();
   const swipeRef = useRef<SwipeableMethods>(null);
   const done = useSharedValue(task.done ? 1 : 0);
@@ -31,7 +33,8 @@ export const TaskRow = memo(function TaskRow({ task, onToggle, onPostpone, onDel
   const due = dueInfo(task.due_date, task.done);
   const overdue = due.tone === 'overdue';
   const today = due.tone === 'today';
-  const dateText = overdue ? due.label : today ? 'Vence hoje' : relativeDateLabel(task.due_date);
+  const time = task.due_time ? ` · ${task.due_time}` : '';
+  const dateText = (overdue ? due.label : today ? 'Vence hoje' : relativeDateLabel(task.due_date)) + time;
   const dateColor = overdue ? colors.danger : today ? colors.warning : colors.textMuted;
   const canPostpone = !!onPostpone && !task.done && daysUntil(task.due_date) < 1;
 
@@ -110,12 +113,27 @@ export const TaskRow = memo(function TaskRow({ task, onToggle, onPostpone, onDel
         </Pressable>
 
         <Animated.View style={[styles.body, bodyStyle]}>
-          <Text variant="bodyStrong" numberOfLines={2} style={task.done && { textDecorationLine: 'line-through', color: colors.textMuted }}>
-            {task.title}
-          </Text>
+          <View style={styles.titleRow}>
+            {pinned && !task.done && <Icon name="bolt" size={14} color={colors.text} />}
+            <Text variant="bodyStrong" numberOfLines={2} style={[styles.title, task.done && { textDecorationLine: 'line-through', color: colors.textMuted }]}>
+              {task.title}
+            </Text>
+          </View>
           <View style={styles.meta}>
             {task.kind !== 'tarefa' && <KindBadge kind={task.kind} />}
-            {task.subject ? <Text variant="small" tone="secondary" numberOfLines={1} style={styles.subject}>{task.subject}</Text> : null}
+            {task.subject ? (
+              <View style={styles.subjectWrap}>
+                {subjectColor && <View style={[styles.subjectDot, { backgroundColor: subjectColor }]} />}
+                <Text variant="small" tone="secondary" numberOfLines={1} style={styles.subject}>{task.subject}</Text>
+              </View>
+            ) : null}
+            {task.source === 'group' && (
+              <View style={styles.subjectWrap}>
+                <Icon name="user" size={12} color={colors.textMuted} />
+                <Text variant="small" tone="muted" numberOfLines={1} style={styles.subject}>{task.group_name ?? 'Turma'}</Text>
+              </View>
+            )}
+            {showDate === false && task.due_time && !task.done ? <Text variant="small" tone="muted" numeric>{task.due_time}</Text> : null}
             {showDate && !task.done && (
               <View style={styles.date}>
                 {overdue && <Icon name="alert" size={12} color={dateColor} />}
@@ -166,7 +184,11 @@ const styles = StyleSheet.create({
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, gap: 6 },
   meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: spacing.sm, rowGap: 4 },
-  subject: { maxWidth: 180 },
+  subject: { maxWidth: 160 },
+  subjectWrap: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  subjectDot: { width: 7, height: 7, borderRadius: 4 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  title: { flexShrink: 1 },
   date: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   leftAction: { flex: 1, justifyContent: 'center', borderRadius: radius.md, marginRight: -radius.md, paddingLeft: spacing.lg },
   leftActionInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

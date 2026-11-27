@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { Platform, useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
 
 /**
@@ -151,9 +152,13 @@ export const touchTarget = 44;
 
 export const isWeb = Platform.OS === 'web';
 
+/** Preferência de tema escolhida no Perfil ('system' segue o aparelho). */
+export const ThemeOverrideContext = createContext<'system' | 'light' | 'dark'>('system');
+
 export function useAppTheme() {
   const scheme = useColorScheme();
-  const dark = scheme === 'dark';
+  const override = useContext(ThemeOverrideContext);
+  const dark = override === 'system' ? scheme === 'dark' : override === 'dark';
   return {
     colors: (dark ? palette.dark : palette.light) as ThemeColors,
     shadows: dark ? shadowsDark : shadowsLight,

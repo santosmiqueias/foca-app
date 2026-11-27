@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Platform, RefreshControl, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { forwardRef, type ReactNode } from 'react';
+import { Platform, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing, useAppTheme } from '@/theme';
 
@@ -12,7 +12,7 @@ interface Props {
 }
 
 /** Tela padrão: respeita as áreas seguras, fundo do tema e largura máxima confortável. */
-export function Screen({ children, scroll = true, refreshing, onRefresh, contentStyle }: Props) {
+export const Screen = forwardRef<ScrollViewInstance, Props>(function Screen({ children, scroll = true, refreshing, onRefresh, contentStyle }, ref) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   // Na web as abas ficam no topo; no celular, embaixo.
@@ -21,6 +21,7 @@ export function Screen({ children, scroll = true, refreshing, onRefresh, content
   if (!scroll) return <View style={[styles.base, { backgroundColor: colors.background }, padding, contentStyle]}>{children}</View>;
   return (
     <ScrollView
+      ref={ref}
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={[styles.base, padding, contentStyle]}
       keyboardShouldPersistTaps="handled"
@@ -28,7 +29,7 @@ export function Screen({ children, scroll = true, refreshing, onRefresh, content
       {children}
     </ScrollView>
   );
-}
+});
 
 const styles = StyleSheet.create({
   base: { flexGrow: 1, paddingHorizontal: spacing.xl, gap: spacing.xl, width: '100%', maxWidth: 640, alignSelf: 'center' },

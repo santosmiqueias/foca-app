@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { TaskForm } from '@/components/TaskForm';
 import { Button, Text } from '@/components/ui';
+import { useAuth } from '@/providers/AuthProvider';
 import { useData } from '@/providers/DataProvider';
 import { useUndo } from '@/providers/UndoProvider';
 import { spacing, useAppTheme } from '@/theme';
@@ -9,6 +10,7 @@ import { spacing, useAppTheme } from '@/theme';
 export default function EditTask() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useAppTheme();
+  const { user } = useAuth();
   const { tasks, updateTask, deleteTask, restoreTask } = useData();
   const { show } = useUndo();
   const task = tasks.find((item) => item.id === id);
@@ -22,11 +24,18 @@ export default function EditTask() {
     );
   }
 
+  const shared = task.source === 'group';
+  const readOnly = shared && task.created_by !== user?.id;
+
   return (
     <TaskForm
-      title="Editar"
+      title={shared ? 'Prazo da turma' : 'Editar'}
       submitLabel="Salvar alterações"
       initial={task}
+      taskId={task.id}
+      groupId={task.group_id}
+      groupName={task.group_name}
+      readOnly={readOnly}
       onSubmit={async (input) => {
         await updateTask(task.id, input);
         show('Alterações salvas.');
@@ -37,7 +46,7 @@ export default function EditTask() {
           const removed = await deleteTask(task.id);
           show('Tarefa excluída.', { onUndo: removed ? () => { restoreTask(removed).catch(() => undefined); } : undefined });
         } catch {
-          show('Não foi possível excluir. Verifique sua conexão.', { tone: 'error' });
+          show('Não foi possível excluir. Tente de novo.', { tone: 'error' });
         }
       }}
     />

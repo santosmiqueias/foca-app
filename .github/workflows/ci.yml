@@ -1,0 +1,117 @@
+name: CI e publicação
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXPO_PUBLIC_SUPABASE_URL: https://lymvirddtmcbfzjazfdf.supabase.co
+  EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_5ybMM6ehoiZsLjZkZwnHvQ_fKlIxkfE
+
+jobs:
+  # 1) Qualidade: nada é publicado se algo aqui falhar.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tipos (TypeScript)
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx expo lint
+      - name: Testes unitários (parser, sincronização, lembretes)
+        run: npx jest --ci
+
+  # 2) Build web + teste de ponta a ponta no navegador (Supabase simulado).
+  web:
+    needs: checks
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_BASE_URL: /${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx expo export --platform web --output-dir dist
+      - run: node scripts/web-pwa.mjs dist
+      - name: Tamanho do bundle
+        run: |
+          du -sh dist
+          du -ch dist/_expo/static/js/web/*.js | tail -1
+      - name: Teste de ponta a ponta (Playwright)
+        run: |
+          npm install --no-save playwright@1.57.0
+          npx playwright install --with-deps chromium
+          node scripts/serve-pages.cjs dist 4320 &
+          sleep 2
+          node e2e/smoke.cjs http://localhost:4320/${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  # 3) Publica o site (só na main, depois de tudo passar).
+  deploy-web:
+    if: github.ref == 'refs/heads/main'
+    needs: web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # 4) Publica no Expo Go (EAS Update), se o segredo EXPO_TOKEN existir.
+  expo-go:
+    if: github.ref == 'refs/heads/main'
+    needs: checks
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Verificar a chave da Expo
+        id: token
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::notice::Sem o segredo EXPO_TOKEN: publicação no Expo Go ignorada."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: steps.token.outputs.ok == 'true'
+      # Vincula ao projeto "foca" da conta (cria só na primeira vez; depois reaproveita pelo slug).
+      - name: Vincular projeto EAS
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          npx eas-cli@27.11.0 init --non-interactive
+          npx eas-cli@27.11.0 update:configure --non-interactive --platform all
+      - name: Publicar atualização
+        if: steps.token.outputs.ok == 'true'
+        run: npx eas-cli@27.11.0 update --auto --non-interactive --platform all

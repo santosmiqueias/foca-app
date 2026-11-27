@@ -1,3 +1,4 @@
+import { describe, expect, it } from '@jest/globals';
 import { parseQuickAdd } from '../parser';
 
 // Sexta-feira, 27/11/2026, 10h.

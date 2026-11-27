@@ -6,14 +6,17 @@ Feito com **Expo (React Native + TypeScript)** e **Supabase** (contas, banco de 
 
 ## O que o app faz
 
-- **Entrar em segundos**: Google, código por e-mail (sem senha) ou cadastro próprio com e-mail e senha.
-- **Criação rápida por frase**: digite `prova de cálculo sexta` e o app entende o tipo (prova) e a data (próxima sexta). Também entende `hoje`, `amanhã`, `depois de amanhã`, `semana que vem`, dias da semana e datas como `15/12`.
-- **Tela Hoje**: atrasadas, o que vence hoje e os próximos 7 dias, com contadores.
-- **Tarefas**: pendentes e concluídas, agrupadas por prazo, com filtros por tipo e matéria.
-- **Lembretes**: notificação às 9h da véspera e às 9h do dia da entrega (pode desligar por tarefa).
-- **Modo foco**: Pomodoro de 25 ou 50 minutos com pausas, ligado a uma tarefa, que continua contando com o app em segundo plano e avisa ao terminar. Mostra minutos de hoje, da semana e a sequência de dias.
-- **Desfazer** ao concluir ou excluir, tema claro/escuro automático e cache local (abre na hora, mesmo sem internet).
-- **Excluir conta** dentro do app (exigência da App Store e do Google Play).
+- **Entrar em segundos**: Google, código por e-mail (sem senha) ou cadastro com e-mail e senha. Primeiro uso em 3 passos (nome, matérias e rotina).
+- **Criação rápida por frase**: `prova de cálculo sexta às 14h` vira uma prova de Cálculo para sexta, 14h. Entende hoje/amanhã, "dia 15", "15 de dezembro", "em 3 dias", "próxima terça", "fim do mês" e horários. Quando não encontra a data, avisa que usou amanhã; tipo e data podem ser corrigidos tocando nos chips.
+- **Hoje**: prioridades do dia, revisões de hoje, atrasadas, hoje e próximos 7 dias, com resumo e anel de progresso (os contadores levam à seção).
+- **Tarefas**: busca, filtros por tipo e matéria (com cores), ações em lote (concluir, adiar, excluir) e gestos de deslizar.
+- **Lembretes no horário que você escolhe**: véspera e dia, 1h antes quando a tarefa tem horário, aviso extra antes de provas. São reconciliados a cada sincronização, então valem para tarefas criadas em qualquer aparelho.
+- **Plano de revisão automático**: ao criar uma prova, blocos de estudo em D-7, D-4, D-2 e D-1 que aparecem em Hoje e iniciam o foco.
+- **Modo foco**: 15/25/50 min, pausa longa a cada 4 ciclos, sobrevive ao app fechado, pergunta se você concluiu a tarefa, meta diária e sequência flexível (1 dia de descanso por semana).
+- **Ritual da manhã e resumo semanal**: escolher 3 prioridades em 30 segundos; resumo de domingo com o que vem pela frente.
+- **Turmas**: prazos compartilhados por código de convite; cada um conclui no seu app.
+- **Offline de verdade**: tudo é salvo no aparelho e entra numa fila que sincroniza quando a internet volta, sem duplicar. Na web, o app abre sem internet depois da primeira visita.
+- **Perfil**: nome, preferências (lembretes, foco, meta, tema claro/escuro/automático), matérias, turmas, exportar dados (LGPD) e excluir conta com confirmação forte.
 
 ## Estrutura
 
@@ -23,11 +26,24 @@ src/
     (auth)/            # boas-vindas, e-mail com código, cadastro/login com senha
     (tabs)/            # Hoje, Tarefas, Foco, Perfil
     task/              # criar e editar tarefa (modal)
-  components/          # TaskRow, QuickAdd, TaskForm, ProgressRing, UI básica
-  lib/                 # supabase, auth, datas (parser de frases), notificações
-  providers/           # AuthProvider, DataProvider (dados + cache), UndoProvider
-  theme/               # cores, espaçamentos e tipografia (claro/escuro)
-supabase/migrations/   # tabelas, segurança (RLS) e função de exclusão de conta
+    onboarding.tsx     # primeiro uso
+    ritual.tsx         # 3 prioridades do dia
+    weekly.tsx         # resumo da semana
+    groups.tsx         # turmas
+    subjects.tsx       # matérias
+  components/          # TaskRow, QuickAdd, TaskForm, ProgressRing, cards e UI básica
+  lib/
+    parser.ts          # criação rápida (frase → tarefa), coberto por testes
+    sync.ts            # fila offline e mescla com o servidor (puro, testado)
+    stats.ts           # estatísticas, sequência flexível, plano de revisão (puro, testado)
+    reminderPlan.ts    # quais lembretes agendar (puro, testado)
+    notifications.ts   # agenda/cancela de acordo com o plano (reconciliação)
+    monitoring.ts      # erros e eventos de uso (tabelas do Supabase)
+  providers/           # Auth, Settings (preferências na conta), Data (cache + fila + sync), Undo
+  theme/               # paleta Grafite, Inter, espaçamentos, sombras, animações
+supabase/migrations/   # tabelas, RLS, funções (exclusão de conta, turmas)
+e2e/                   # teste de ponta a ponta da versão web (Supabase simulado)
+docs/                  # auditoria e decisões de design
 ```
 
 ---
@@ -133,14 +149,31 @@ Antes de enviar, você vai precisar de: ícone e splash definitivos (`assets/ima
 ## Comandos úteis
 
 ```bash
-npx tsc --noEmit        # checagem de tipos
-npx expo lint           # lint
+npm run check           # tipos + lint + testes unitários
+```
+
+```bash
+npx expo export --platform web && node scripts/web-pwa.mjs && node e2e/smoke.cjs   # teste de ponta a ponta
+```
+
+```bash
 npx expo-doctor         # diagnóstico de dependências
+```
+
+## Testes, CI e monitoramento
+
+- O workflow `.github/workflows/ci.yml` roda a cada push e PR: TypeScript, lint, testes unitários, build web e um **teste de ponta a ponta no navegador** (`e2e/smoke.cjs`, com um Supabase simulado). Só depois de tudo passar ele publica no GitHub Pages e, se houver o segredo `EXPO_TOKEN`, no Expo Go.
+- O `keepalive.yml` faz uma consulta leve por semana para o Supabase gratuito não pausar o projeto.
+- Erros (com tela de "Tentar de novo") e alguns eventos de uso vão para as tabelas `error_logs` e `events` do próprio Supabase, sem o conteúdo das tarefas. Consulte no SQL Editor, por exemplo:
+
+```sql
+select name, count(*) from events where created_at > now() - interval '7 days' group by 1 order by 2 desc;
 ```
 
 ## Próximos passos sugeridos
 
-- Grade de horários das aulas e controle de faltas
-- Notas e média por matéria
-- Widget na tela inicial com as entregas do dia
+- Push na web (servidor de push com VAPID + Edge Function + agendador)
+- Widget na tela inicial (exige build nativo próprio)
+- Entrar com Apple (exige conta Apple paga)
+- Grade de horários das aulas, faltas e notas
 - Sincronização em tempo real entre aparelhos (Supabase Realtime)

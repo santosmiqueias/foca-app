@@ -1,11 +1,13 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { fromISODate, kindLabels } from './dates';
-import type { Task } from './types';
+import { buildReminderPlan, type PlannedReminder } from './reminderPlan';
+import type { StudyBlock, Task } from './types';
+import type { Settings } from '@/providers/SettingsProvider';
 
-const MAP_KEY = 'foca:reminders';
-const REMINDER_HOUR = 9;
+export { buildReminderPlan };
+
+const CHANNEL = 'lembretes';
+const PREFIX = 'foca:'; // só reconciliamos notificações nossas (o timer do foco usa outro identificador)
 
 if (Platform.OS !== 'web') {
   Notifications.setNotificationHandler({
@@ -13,67 +15,85 @@ if (Platform.OS !== 'web') {
   });
 }
 
-async function readMap(): Promise<Record<string, string[]>> {
-  try {
-    return JSON.parse((await AsyncStorage.getItem(MAP_KEY)) ?? '{}');
-  } catch {
-    return {};
-  }
-}
-
-async function writeMap(map: Record<string, string[]>) {
-  await AsyncStorage.setItem(MAP_KEY, JSON.stringify(map));
+export async function notificationStatus(): Promise<'granted' | 'denied' | 'undetermined' | 'unsupported'> {
+  if (Platform.OS === 'web') return 'unsupported';
+  const current = await Notifications.getPermissionsAsync();
+  if (current.granted) return 'granted';
+  return current.canAskAgain ? 'undetermined' : 'denied';
 }
 
 export async function ensureNotificationPermission() {
   if (Platform.OS === 'web') return false;
   if (Platform.OS === 'android') {
     // eslint-disable-next-line import/namespace -- AndroidImportance é reexportado via `export *` (falso positivo do plugin)
-    await Notifications.setNotificationChannelAsync('lembretes', { name: 'Lembretes de prazos', importance: Notifications.AndroidImportance.HIGH });
+    await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Lembretes de prazos', importance: Notifications.AndroidImportance.HIGH });
   }
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
+  if (!current.canAskAgain) return false;
   const asked = await Notifications.requestPermissionsAsync();
   return asked.granted;
 }
 
-export async function cancelReminders(taskId: string) {
+/**
+ * Deixa os lembretes agendados iguais ao plano calculado a partir das tarefas:
+ * cancela o que não existe mais ou mudou, agenda o que falta. Idempotente: pode rodar a cada sincronização,
+ * em qualquer aparelho (inclusive tarefas criadas na web ou em outro celular).
+ */
+export async function reconcileReminders(input: { tasks: Task[]; blocks: StudyBlock[]; settings: Settings; name: string }) {
   if (Platform.OS === 'web') return;
-  const map = await readMap();
-  await Promise.all((map[taskId] ?? []).map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined)));
-  delete map[taskId];
-  await writeMap(map);
-}
-
-/** Agenda lembretes às 9h da véspera e às 9h do dia da entrega (só os que ainda estão no futuro). */
-export async function scheduleReminders(task: Task) {
-  if (Platform.OS === 'web') return;
-  await cancelReminders(task.id);
-  if (!task.remind || task.done) return;
-  if (!(await ensureNotificationPermission())) return;
-
-  const due = fromISODate(task.due_date);
-  const label = kindLabels[task.kind];
-  const moments = [
-    { date: new Date(due.getFullYear(), due.getMonth(), due.getDate() - 1, REMINDER_HOUR), body: `${label} amanhã: ${task.title}` },
-    { date: new Date(due.getFullYear(), due.getMonth(), due.getDate(), REMINDER_HOUR), body: `${label} hoje: ${task.title}` },
-  ].filter((moment) => moment.date.getTime() > Date.now());
-
-  const ids: string[] = [];
-  for (const moment of moments) {
-    const id = await Notifications.scheduleNotificationAsync({
-      content: { title: task.kind === 'prova' ? '📚 Hora de revisar' : '⏰ Prazo chegando', body: moment.body, data: { taskId: task.id } },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: moment.date, channelId: 'lembretes' },
-    });
-    ids.push(id);
+  const permission = await Notifications.getPermissionsAsync();
+  if (!permission.granted) return;
+  if (Platform.OS === 'android') {
+    // eslint-disable-next-line import/namespace -- ver acima
+    await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Lembretes de prazos', importance: Notifications.AndroidImportance.HIGH });
   }
-  const map = await readMap();
-  map[task.id] = ids;
-  await writeMap(map);
+
+  const plan = buildReminderPlan({ ...input, now: new Date() });
+  const desired = new Map<string, PlannedReminder>(plan.map((item) => [PREFIX + item.key, item]));
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+
+  for (const request of scheduled) {
+    if (!request.identifier.startsWith(PREFIX)) continue;
+    const wanted = desired.get(request.identifier);
+    const fingerprint = (request.content.data as { fp?: string } | undefined)?.fp;
+    if (!wanted || wanted.fingerprint !== fingerprint) {
+      await Notifications.cancelScheduledNotificationAsync(request.identifier).catch(() => undefined);
+    } else {
+      desired.delete(request.identifier); // já está certo
+    }
+  }
+
+  for (const [identifier, item] of desired) {
+    await Notifications.scheduleNotificationAsync({
+      identifier,
+      content: { title: item.title, body: item.body, data: { fp: item.fingerprint, taskId: item.taskId ?? null, kind: item.kind } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: item.date, channelId: CHANNEL },
+    }).catch(() => undefined);
+  }
 }
 
 export async function cancelAllReminders() {
   if (Platform.OS === 'web') return;
   await Notifications.cancelAllScheduledNotificationsAsync();
-  await AsyncStorage.removeItem(MAP_KEY);
+}
+
+/** Aviso de fim do ciclo do Pomodoro (identificador próprio, fora da reconciliação). */
+export async function scheduleFocusEnd(date: Date, mode: 'foco' | 'pausa') {
+  if (Platform.OS === 'web') return;
+  if (!(await Notifications.getPermissionsAsync()).granted) return;
+  await Notifications.scheduleNotificationAsync({
+    identifier: 'focus-timer',
+    content: {
+      title: mode === 'foco' ? 'Ciclo de foco concluído' : 'Fim da pausa',
+      body: mode === 'foco' ? 'Respire, levante e beba água. Você mereceu a pausa.' : 'Vamos voltar aos estudos?',
+      data: { kind: 'focus' },
+    },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL },
+  }).catch(() => undefined);
+}
+
+export async function cancelFocusEnd() {
+  if (Platform.OS === 'web') return;
+  await Notifications.cancelScheduledNotificationAsync('focus-timer').catch(() => undefined);
 }

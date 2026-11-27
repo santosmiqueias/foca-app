@@ -1,6 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import type { Task } from '@/lib/types';
+import { useAuth } from '@/providers/AuthProvider';
+import { useData } from '@/providers/DataProvider';
 import { motion, spacing, useAppTheme } from '@/theme';
 import { TaskRow } from './TaskRow';
 import { useTaskActions } from './useTaskActions';
@@ -18,6 +20,8 @@ interface Props {
 export function TaskSection({ title, tasks, tone = 'default', showDate = true, hint }: Props) {
   const { colors } = useAppTheme();
   const { toggle, postpone, remove } = useTaskActions();
+  const { subjects, today } = useData();
+  const { user } = useAuth();
   if (tasks.length === 0) return null;
   const danger = tone === 'danger';
 
@@ -34,7 +38,10 @@ export function TaskSection({ title, tasks, tone = 'default', showDate = true, h
       <View style={styles.list}>
         {tasks.map((task) => (
           <Animated.View key={task.id} entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.fast)} layout={LinearTransition.duration(motion.base)}>
-            <TaskRow task={task} onToggle={toggle} onPostpone={postpone} onDelete={remove} showDate={showDate} />
+            <TaskRow task={task} onToggle={toggle} onPostpone={task.source === 'group' ? undefined : postpone}
+              onDelete={task.source === 'group' && task.created_by !== user?.id ? undefined : remove} showDate={showDate}
+              subjectColor={task.subject ? subjects.find((s) => s.name.toLowerCase() === task.subject?.toLowerCase())?.color : undefined}
+              pinned={task.pinned_on === today} />
           </Animated.View>
         ))}
       </View>

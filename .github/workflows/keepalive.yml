@@ -1,0 +1,19 @@
+name: Manter o Supabase ativo
+
+# O plano gratuito do Supabase pausa projetos sem atividade. Uma consulta leve por semana evita isso.
+on:
+  schedule:
+    - cron: '17 12 * * 1'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta leve à API
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://lymvirddtmcbfzjazfdf.supabase.co/rest/v1/subjects?select=id&limit=1" \
+            -H "apikey: sb_publishable_5ybMM6ehoiZsLjZkZwnHvQ_fKlIxkfE")
+          echo "Resposta: $status"
+          test "$status" -lt 500
