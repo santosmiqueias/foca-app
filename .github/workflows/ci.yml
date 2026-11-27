@@ -40,7 +40,7 @@ jobs:
   # 2) Build web + teste de ponta a ponta no navegador (Supabase simulado).
   web:
     needs: checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.57 ainda não suporta o 26.04
     env:
       EXPO_PUBLIC_BASE_URL: /${{ github.event.repository.name }}
     steps:
