@@ -1,4 +1,5 @@
 import { Link, router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +7,8 @@ import { GoogleMark } from '@/components/BrandMarks';
 import { Icon, Text } from '@/components/ui';
 import { friendlyAuthError, signInWithGoogle } from '@/lib/auth';
 import { radius, spacing, useAppTheme } from '@/theme';
+
+const LEGAL_BASE = 'https://santosmiqueias.github.io/foca-app';
 
 export default function Welcome() {
   const { colors } = useAppTheme();
@@ -71,7 +74,10 @@ export default function Welcome() {
           </Link>
         </View>
         <Text variant="caption" tone="muted" center style={styles.legal}>
-          Ao continuar, você concorda com os Termos de Uso e a Política de Privacidade.
+          Ao continuar, você concorda com os{' '}
+          <Text variant="caption" tone="primary" style={styles.legalLink} onPress={() => WebBrowser.openBrowserAsync(`${LEGAL_BASE}/termos.html`)} accessibilityRole="link">Termos de Uso</Text>
+          {' '}e a{' '}
+          <Text variant="caption" tone="primary" style={styles.legalLink} onPress={() => WebBrowser.openBrowserAsync(`${LEGAL_BASE}/privacidade.html`)} accessibilityRole="link">Política de Privacidade</Text>.
         </Text>
       </View>
     </ScrollView>
@@ -109,4 +115,5 @@ const styles = StyleSheet.create({
   passwordRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: spacing.sm },
   link: { fontWeight: '700' },
   legal: { fontWeight: '500', letterSpacing: 0, marginTop: spacing.sm },
+  legalLink: { fontWeight: '700', letterSpacing: 0, textDecorationLine: 'underline' },
 });
