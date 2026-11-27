@@ -99,7 +99,7 @@ A cada push na `main`, o GitHub Actions publica uma versão web do Foca em:
 
 Abre em qualquer navegador, inclusive no Safari do iPhone. No iPhone, use **Compartilhar → Adicionar à Tela de Início** para abrir como um app. A versão web serve para testar: lembretes por notificação e haptics só existem no app instalado.
 
-Para ver numa moldura de iPhone no computador: **https://santosmiqueias.github.io/foca-app/celular.html** (com `?src=http://localhost:8081` mostra o app rodando no seu `npx expo start`).
+No **computador**, o link abre automaticamente numa moldura de iPhone (`celular.html`); no **celular**, abre o app em tela cheia. Para abrir sem moldura no computador, use `?moldura=0`. Para ver o app do seu `npx expo start` na moldura: `celular.html?src=http://localhost:8081`.
 
 Para funcionar, faça uma vez:
 1. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.

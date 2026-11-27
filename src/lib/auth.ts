@@ -31,8 +31,11 @@ export function friendlyAuthError(error: unknown): string {
 export async function signInWithGoogle() {
   // No navegador: redireciona a página para o Google e volta para o app já conectado.
   if (Platform.OS === 'web') {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+    const framed = typeof window !== 'undefined' && window.top !== window.self;
+    // Dentro da moldura de iPhone o Google não abre (bloqueia iframes): leva a janela principal até ele.
+    const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: framed } });
     if (error) throw error;
+    if (framed && data.url) window.top!.location.href = data.url;
     return;
   }
 

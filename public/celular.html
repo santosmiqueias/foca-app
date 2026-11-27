@@ -41,7 +41,7 @@
       <button type="button" data-w="375" data-h="667" aria-pressed="false">iPhone SE</button>
       <button type="button" data-w="430" data-h="932" aria-pressed="false">iPhone Pro Max</button>
       <button type="button" id="reload">Recarregar</button>
-      <a id="open" href="./" target="_blank" rel="noopener">Abrir sem moldura</a>
+      <a id="open" href="./?moldura=0" target="_blank" rel="noopener">Abrir sem moldura</a>
     </div>
     <div class="phone" id="phone" style="--w:393px;--h:852px">
       <div class="screen">
@@ -52,14 +52,25 @@
       </div>
     </div>
     <p class="tip">Para ver o app que está rodando no seu computador (<code>npx expo start</code>), abra esta página com
-      <code>?src=http://localhost:8081</code> no fim do endereço. O login com Google não abre dentro da moldura; use e-mail ou senha, ou “Abrir sem moldura”.</p>
+      <code>?src=http://localhost:8081</code> no fim do endereço. No celular, o mesmo link abre o app em tela cheia.</p>
   </div>
   <script>
     const params = new URLSearchParams(location.search);
-    const src = params.get('src') || './';
+    // Só abre o próprio Foca (mesmo site) ou o app rodando no seu computador (localhost).
+    function safeSrc(value) {
+      try {
+        const url = new URL(value || './', location.href);
+        const local = (url.hostname === 'localhost' || url.hostname === '127.0.0.1') && /^https?:$/.test(url.protocol);
+        if (url.origin === location.origin || local) return url;
+      } catch (e) {}
+      return new URL('./', location.href);
+    }
+    const target = safeSrc(params.get('src'));
     const frame = document.getElementById('app');
-    frame.src = src;
-    document.getElementById('open').href = src;
+    frame.src = target.href;
+    const plain = new URL(target.href);
+    plain.searchParams.set('moldura', '0');
+    document.getElementById('open').href = plain.href;
     const phone = document.getElementById('phone');
     document.querySelectorAll('[data-w]').forEach((button) => button.addEventListener('click', () => {
       phone.style.setProperty('--w', button.dataset.w + 'px');

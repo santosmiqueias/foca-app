@@ -19,7 +19,22 @@ const tags = [
   `<link rel="manifest" href="${base}/manifest.webmanifest" />`,
 ].join('\n    ');
 
-if (!html.includes('rel="manifest"')) html = html.replace('</head>', `    ${tags}\n  </head>`);
+// No computador (tela larga), abre o app dentro da moldura de iPhone (celular.html).
+// Não redireciona: no celular, dentro da própria moldura, no app instalado (standalone) ou com ?moldura=0.
+const frameRedirect = `<script>
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search);
+          var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+          var desktop = window.matchMedia('(min-width: 820px) and (hover: hover) and (pointer: fine)').matches;
+          if (window.top === window.self && desktop && !standalone && q.get('moldura') !== '0') {
+            location.replace('${base}/celular.html?src=' + encodeURIComponent(location.pathname + location.search + location.hash));
+          }
+        } catch (e) {}
+      })();
+    </script>`;
+
+if (!html.includes('rel="manifest"')) html = html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    ${frameRedirect}`).replace('</head>', `    ${tags}\n  </head>`);
 html = html.replace('<html lang="en">', '<html lang="pt-BR">');
 writeFileSync(file, html);
 // Fallback de SPA no GitHub Pages: rotas abertas diretamente (ou recarregadas) carregam o app.
