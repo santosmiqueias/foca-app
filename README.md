@@ -34,28 +34,31 @@ supabase/migrations/   # tabelas, segurança (RLS) e função de exclusão de co
 
 ## Como colocar para funcionar
 
-### 1. Criar o projeto no Supabase (gratuito)
+### 1. Supabase (já configurado)
 
-1. Crie uma conta em [supabase.com](https://supabase.com) e um novo projeto.
-2. Abra **SQL Editor**, cole o conteúdo de `supabase/migrations/0001_init.sql` e clique em **Run**.
-3. Em **Project Settings → API**, copie a **Project URL** e a chave **anon/publishable**.
-4. Na pasta do projeto, crie o arquivo `.env` a partir do exemplo e preencha:
+O projeto **foca** já existe na sua conta (região São Paulo, plano gratuito):
 
-   ```bash
-   cp .env.example .env
-   ```
+- Painel: https://supabase.com/dashboard/project/lymvirddtmcbfzjazfdf
+- Tabelas, regras de segurança (RLS) e a função de exclusão de conta já foram aplicadas (`supabase/migrations/`).
+- A URL e a chave **publishable** já estão no `eas.json` (builds) e no `.env` local. Essa chave é pública por natureza: quem protege os dados são as regras de segurança do banco.
 
-   > Nunca coloque a chave `service_role` no app.
+Para rodar localmente em outro computador, crie o `.env` a partir do exemplo e preencha com os mesmos valores do `eas.json`:
+
+```bash
+cp .env.example .env
+```
+
+> Nunca coloque a chave `service_role` no app.
 
 ### 2. Configurar o login
 
-Em **Authentication → URL Configuration**, adicione em **Redirect URLs**:
+Em [**Authentication → URL Configuration**](https://supabase.com/dashboard/project/lymvirddtmcbfzjazfdf/auth/url-configuration), adicione em **Redirect URLs**:
 
 - `foca://auth/callback` (app instalado / build de desenvolvimento)
 - `exp://**` (para testar no Expo Go durante o desenvolvimento)
 
 **E-mail com código (sem senha)**
-Em **Authentication → Email Templates → Magic Link**, troque o corpo do e-mail para mostrar o código, por exemplo:
+Em [**Authentication → Email Templates → Magic Link**](https://supabase.com/dashboard/project/lymvirddtmcbfzjazfdf/auth/templates), troque o corpo do e-mail para mostrar o código, por exemplo:
 
 ```html
 <h2>Seu código do Foca</h2>
@@ -68,8 +71,8 @@ Já vem ativado. Em **Authentication → Providers → Email**, escolha se o usu
 
 **Google**
 1. No [Google Cloud Console](https://console.cloud.google.com), crie um projeto, configure a **tela de consentimento OAuth** e crie uma credencial **OAuth client ID** do tipo **Web application**.
-2. Em **Authorized redirect URIs**, coloque a URL de callback mostrada no Supabase em **Authentication → Providers → Google** (algo como `https://SEU-PROJETO.supabase.co/auth/v1/callback`).
-3. Cole o **Client ID** e o **Client Secret** no provedor Google do Supabase e ative.
+2. Em **Authorized redirect URIs**, coloque a URL de callback mostrada no Supabase em **Authentication → Providers → Google** (`https://lymvirddtmcbfzjazfdf.supabase.co/auth/v1/callback`).
+3. Cole o **Client ID** e o **Client Secret** em [**Authentication → Providers → Google**](https://supabase.com/dashboard/project/lymvirddtmcbfzjazfdf/auth/providers) e ative.
 
 ### 3. Rodar no celular
 
