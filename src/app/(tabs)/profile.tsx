@@ -86,7 +86,7 @@ export default function Profile() {
         <Button label="Excluir minha conta" icon="trash" variant="danger" onPress={handleDelete} loading={busy} />
       </View>
 
-      <Text variant="caption" tone="muted" center style={{ letterSpacing: 0 }}>StudyFlow • versão 1.0.0</Text>
+      <Text variant="caption" tone="muted" center style={{ letterSpacing: 0 }}>Foca • versão 1.0.0</Text>
     </Screen>
   );
 }

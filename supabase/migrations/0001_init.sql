@@ -1,4 +1,4 @@
--- StudyFlow: estrutura inicial do banco (rode no SQL Editor do Supabase ou com `supabase db push`).
+-- Foca: estrutura inicial do banco (rode no SQL Editor do Supabase ou com `supabase db push`).
 
 -- Tarefas, provas e trabalhos ------------------------------------------------
 create table if not exists public.tasks (

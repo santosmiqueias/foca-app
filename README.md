@@ -1,6 +1,6 @@
-# StudyFlow
+# Foca
 
-App mobile (Android e iPhone) para estudantes organizarem **provas, trabalhos e tarefas**, com **lembretes** na hora certa e um **modo foco (Pomodoro)**. Pensado para ser rápido: abrir, digitar uma frase e pronto.
+**Foca** é um app mobile (Android e iPhone) para estudantes organizarem **provas, trabalhos e tarefas**, com **lembretes** na hora certa e um **modo foco (Pomodoro)**. Pensado para ser rápido: abrir, digitar uma frase e pronto.
 
 Feito com **Expo (React Native + TypeScript)** e **Supabase** (contas, banco de dados e segurança por usuário).
 
@@ -51,14 +51,14 @@ supabase/migrations/   # tabelas, segurança (RLS) e função de exclusão de co
 
 Em **Authentication → URL Configuration**, adicione em **Redirect URLs**:
 
-- `studyflow://auth/callback` (app instalado / build de desenvolvimento)
+- `foca://auth/callback` (app instalado / build de desenvolvimento)
 - `exp://**` (para testar no Expo Go durante o desenvolvimento)
 
 **E-mail com código (sem senha)**
 Em **Authentication → Email Templates → Magic Link**, troque o corpo do e-mail para mostrar o código, por exemplo:
 
 ```html
-<h2>Seu código do StudyFlow</h2>
+<h2>Seu código do Foca</h2>
 <p>Use este código para entrar: <strong style="font-size:24px">{{ .Token }}</strong></p>
 <p>Ele expira em alguns minutos. Se não foi você, ignore este e-mail.</p>
 ```

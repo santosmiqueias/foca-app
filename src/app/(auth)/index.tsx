@@ -31,6 +31,7 @@ export default function Welcome() {
         <View style={[styles.logo, { backgroundColor: colors.primary }]}>
           <Icon name="check" size={34} color="#fff" />
         </View>
+        <Text variant="title" tone="primary" center accessibilityRole="header">Foca</Text>
         <Text variant="hero" center>Estude sem se perder.</Text>
         <Text tone="secondary" center style={styles.subtitle}>
           Provas, trabalhos e tarefas num lugar só, com lembretes na hora certa e um modo foco para render mais.

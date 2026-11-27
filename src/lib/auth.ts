@@ -6,7 +6,7 @@ import { supabase } from './supabase';
 WebBrowser.maybeCompleteAuthSession();
 
 /** Endereço para onde o Google devolve o usuário. Precisa estar em Auth → URL Configuration no Supabase. */
-export const redirectTo = makeRedirectUri({ scheme: 'studyflow', path: 'auth/callback' });
+export const redirectTo = makeRedirectUri({ scheme: 'foca', path: 'auth/callback' });
 
 /** Traduz os erros mais comuns do Supabase para mensagens claras. */
 export function friendlyAuthError(error: unknown): string {

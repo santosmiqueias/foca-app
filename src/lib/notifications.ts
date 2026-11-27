@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { fromISODate, kindLabels } from './dates';
 import type { Task } from './types';
 
-const MAP_KEY = 'studyflow:reminders';
+const MAP_KEY = 'foca:reminders';
 const REMINDER_HOUR = 9;
 
 if (Platform.OS !== 'web') {

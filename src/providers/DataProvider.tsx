@@ -31,7 +31,7 @@ interface DataState {
 }
 
 const DataContext = createContext<DataState | null>(null);
-const cacheKey = (userId: string) => `studyflow:cache:${userId}`;
+const cacheKey = (userId: string) => `foca:cache:${userId}`;
 
 function sortTasks(list: Task[]) {
   return [...list].sort((a, b) => a.due_date.localeCompare(b.due_date) || a.created_at.localeCompare(b.created_at));
