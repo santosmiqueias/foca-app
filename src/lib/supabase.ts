@@ -14,7 +14,8 @@ export const supabase = createClient(isSupabaseConfigured ? url : 'https://place
     storage: Platform.OS === 'web' && typeof window === 'undefined' ? undefined : AsyncStorage,
     autoRefreshToken: true,
     persistSession: true,
-    detectSessionInUrl: false,
+    // No navegador, o retorno do login com Google chega na própria URL (?code=...).
+    detectSessionInUrl: Platform.OS === 'web',
     flowType: 'pkce',
   },
 });

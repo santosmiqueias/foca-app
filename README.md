@@ -92,6 +92,17 @@ Escaneie o QR code com o app **Expo Go** (Android) ou com a câmera (iPhone).
 > npx eas-cli@latest build --profile development --platform ios
 > ```
 
+### Versão web para testar pelo navegador
+
+A cada push na `main`, o GitHub Actions publica uma versão web do Foca em:
+**https://santosmiqueias.github.io/foca-app/**
+
+Abre em qualquer navegador, inclusive no Safari do iPhone. No iPhone, use **Compartilhar → Adicionar à Tela de Início** para abrir como um app. A versão web serve para testar: lembretes por notificação e haptics só existem no app instalado.
+
+Para funcionar, faça uma vez:
+1. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. No Supabase, em [URL Configuration](https://supabase.com/dashboard/project/lymvirddtmcbfzjazfdf/auth/url-configuration): em **Site URL**, coloque `https://santosmiqueias.github.io/foca-app/` e, em **Redirect URLs**, adicione `https://santosmiqueias.github.io/foca-app/**`.
+
 ### 4. Publicar nas lojas
 
 ```bash

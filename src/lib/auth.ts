@@ -1,4 +1,5 @@
 import { makeRedirectUri } from 'expo-auth-session';
+import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { cancelAllReminders } from './notifications';
 import { supabase } from './supabase';
@@ -6,7 +7,10 @@ import { supabase } from './supabase';
 WebBrowser.maybeCompleteAuthSession();
 
 /** Endereço para onde o Google devolve o usuário. Precisa estar em Auth → URL Configuration no Supabase. */
-export const redirectTo = makeRedirectUri({ scheme: 'foca', path: 'auth/callback' });
+export const redirectTo =
+  Platform.OS === 'web' && typeof window !== 'undefined'
+    ? `${window.location.origin}${process.env.EXPO_PUBLIC_BASE_URL ?? ''}/`
+    : makeRedirectUri({ scheme: 'foca', path: 'auth/callback' });
 
 /** Traduz os erros mais comuns do Supabase para mensagens claras. */
 export function friendlyAuthError(error: unknown): string {
@@ -25,6 +29,13 @@ export function friendlyAuthError(error: unknown): string {
 
 /** Login com Google pelo navegador do sistema (Android e iPhone). */
 export async function signInWithGoogle() {
+  // No navegador: redireciona a página para o Google e volta para o app já conectado.
+  if (Platform.OS === 'web') {
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+    if (error) throw error;
+    return;
+  }
+
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo, skipBrowserRedirect: true },
