@@ -1,35 +1,27 @@
-import * as AppleAuthentication from 'expo-apple-authentication';
 import { Link, router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppleMark, GoogleMark } from '@/components/BrandMarks';
+import { GoogleMark } from '@/components/BrandMarks';
 import { Icon, Text } from '@/components/ui';
-import { friendlyAuthError, signInWithApple, signInWithGoogle } from '@/lib/auth';
+import { friendlyAuthError, signInWithGoogle } from '@/lib/auth';
 import { radius, spacing, useAppTheme } from '@/theme';
 
-type Provider = 'apple' | 'google';
-
 export default function Welcome() {
-  const { colors, dark } = useAppTheme();
+  const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const [busy, setBusy] = useState<Provider | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [nativeApple, setNativeApple] = useState(false);
 
-  useEffect(() => {
-    if (Platform.OS === 'ios') AppleAuthentication.isAvailableAsync().then(setNativeApple).catch(() => setNativeApple(false));
-  }, []);
-
-  async function run(provider: Provider) {
+  async function google() {
     setError('');
-    setBusy(provider);
+    setBusy(true);
     try {
-      await (provider === 'apple' ? signInWithApple() : signInWithGoogle());
+      await signInWithGoogle();
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   }
 
@@ -60,21 +52,9 @@ export default function Welcome() {
       </View>
 
       <View style={styles.actions}>
-        {nativeApple ? (
-          <AppleAuthentication.AppleAuthenticationButton
-            buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-            buttonStyle={dark ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-            cornerRadius={radius.md}
-            style={styles.appleButton}
-            onPress={() => run('apple')}
-          />
-        ) : (
-          <SocialButton label="Continuar com Apple" busy={busy === 'apple'} disabled={!!busy} onPress={() => run('apple')}
-            icon={<AppleMark size={20} color={dark ? '#000' : '#fff'} />} background={dark ? '#fff' : '#000'} foreground={dark ? '#000' : '#fff'} />
-        )}
-        <SocialButton label="Continuar com Google" busy={busy === 'google'} disabled={!!busy} onPress={() => run('google')}
+        <SocialButton label="Continuar com Google" busy={busy} disabled={busy} onPress={google}
           icon={<GoogleMark size={20} />} background={colors.surface} foreground={colors.text} border={colors.border} />
-        <SocialButton label="Continuar com e-mail" disabled={!!busy} onPress={() => router.push('/(auth)/email')}
+        <SocialButton label="Continuar com e-mail" disabled={busy} onPress={() => router.push('/(auth)/email')}
           icon={<Icon name="mail" size={18} color={colors.primary} />} background={colors.primarySoft} foreground={colors.primary} />
 
         {error ? <Text variant="small" tone="danger" center accessibilityLiveRegion="polite">{error}</Text> : null}
@@ -124,7 +104,6 @@ const styles = StyleSheet.create({
   bullet: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   bulletIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   actions: { gap: spacing.md },
-  appleButton: { height: 54, width: '100%' },
   social: { minHeight: 54, borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   passwordRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: spacing.sm },
   link: { fontWeight: '700' },

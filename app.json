@@ -10,7 +10,6 @@
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.studyflow.app",
-      "usesAppleSignIn": true,
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -44,7 +43,6 @@
         }
       ],
       "@react-native-community/datetimepicker",
-      "expo-apple-authentication",
       "expo-web-browser",
       [
         "expo-notifications",

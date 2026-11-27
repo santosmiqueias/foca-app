@@ -9,7 +9,7 @@ import { useData } from '@/providers/DataProvider';
 import { useUndo } from '@/providers/UndoProvider';
 import { spacing, useAppTheme } from '@/theme';
 
-const providerLabels: Record<string, string> = { google: 'Google', apple: 'Apple', email: 'E-mail' };
+const providerLabels: Record<string, string> = { google: 'Google', email: 'E-mail' };
 
 function confirm(title: string, message: string, action: string, destructive = false): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${title}\n\n${message}`));

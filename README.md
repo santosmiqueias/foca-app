@@ -6,7 +6,7 @@ Feito com **Expo (React Native + TypeScript)** e **Supabase** (contas, banco de 
 
 ## O que o app faz
 
-- **Entrar em segundos**: Apple, Google, código por e-mail (sem senha) ou cadastro próprio com e-mail e senha.
+- **Entrar em segundos**: Google, código por e-mail (sem senha) ou cadastro próprio com e-mail e senha.
 - **Criação rápida por frase**: digite `prova de cálculo sexta` e o app entende o tipo (prova) e a data (próxima sexta). Também entende `hoje`, `amanhã`, `depois de amanhã`, `semana que vem`, dias da semana e datas como `15/12`.
 - **Tela Hoje**: atrasadas, o que vence hoje e os próximos 7 dias, com contadores.
 - **Tarefas**: pendentes e concluídas, agrupadas por prazo, com filtros por tipo e matéria.
@@ -71,11 +71,6 @@ Já vem ativado. Em **Authentication → Providers → Email**, escolha se o usu
 2. Em **Authorized redirect URIs**, coloque a URL de callback mostrada no Supabase em **Authentication → Providers → Google** (algo como `https://SEU-PROJETO.supabase.co/auth/v1/callback`).
 3. Cole o **Client ID** e o **Client Secret** no provedor Google do Supabase e ative.
 
-**Apple** (obrigatório na App Store quando o app oferece login com Google)
-1. Precisa de uma conta paga no [Apple Developer Program](https://developer.apple.com/programs/).
-2. No iPhone o app usa o login nativo da Apple: ative **Sign in with Apple** no App ID `com.studyflow.app` (o EAS faz isso no primeiro build) e, no Supabase, em **Providers → Apple**, adicione `com.studyflow.app` em **Client IDs**.
-3. Para o login da Apple no Android, crie também um **Services ID**, uma **chave (.p8)** e preencha **Secret Key** no Supabase, conforme o guia do Supabase para Apple. A chave da Apple expira a cada 6 meses e precisa ser renovada.
-
 ### 3. Rodar no celular
 
 ```bash
@@ -88,7 +83,7 @@ npx expo start
 
 Escaneie o QR code com o app **Expo Go** (Android) ou com a câmera (iPhone).
 
-> No Expo Go funcionam o e-mail com código, o cadastro com senha e o Google. O **login nativo da Apple** e as **notificações** completas exigem um **build de desenvolvimento**:
+> No Expo Go funcionam o e-mail com código, o cadastro com senha e o Google. As **notificações** completas exigem um **build de desenvolvimento**:
 >
 > ```bash
 > npx eas-cli@latest build --profile development --platform ios
@@ -103,6 +98,8 @@ npx eas-cli@latest build --platform all
 ```bash
 npx eas-cli@latest submit --platform all
 ```
+
+> **Atenção (App Store):** pela diretriz 4.8 da Apple, um app que oferece login com Google no iPhone também precisa oferecer uma opção de login com foco em privacidade (como "Entrar com Apple"). Sem ela, a Apple pode recusar o app na revisão. O Google Play não tem essa exigência.
 
 Antes de enviar, você vai precisar de: ícone e splash definitivos (`assets/images`), **Política de Privacidade** e **Termos de Uso** publicados num link, contas de desenvolvedor (Apple: US$ 99/ano; Google Play: US$ 25 uma vez) e o formulário de segurança de dados do Google Play.
 

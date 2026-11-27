@@ -1,14 +1,11 @@
-import * as AppleAuthentication from 'expo-apple-authentication';
 import { makeRedirectUri } from 'expo-auth-session';
-import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
-import { Platform } from 'react-native';
 import { cancelAllReminders } from './notifications';
 import { supabase } from './supabase';
 
 WebBrowser.maybeCompleteAuthSession();
 
-/** Endereço para onde o Google/Apple devolvem o usuário. Precisa estar em Auth → URL Configuration no Supabase. */
+/** Endereço para onde o Google devolve o usuário. Precisa estar em Auth → URL Configuration no Supabase. */
 export const redirectTo = makeRedirectUri({ scheme: 'studyflow', path: 'auth/callback' });
 
 /** Traduz os erros mais comuns do Supabase para mensagens claras. */
@@ -26,10 +23,10 @@ export function friendlyAuthError(error: unknown): string {
   return message || 'Algo deu errado. Tente novamente.';
 }
 
-/** Login social pelo navegador do sistema (Google em todas as plataformas e Apple no Android). */
-async function signInWithOAuth(provider: 'google' | 'apple') {
+/** Login com Google pelo navegador do sistema (Android e iPhone). */
+export async function signInWithGoogle() {
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider,
+    provider: 'google',
     options: { redirectTo, skipBrowserRedirect: true },
   });
   if (error) throw error;
@@ -44,34 +41,6 @@ async function signInWithOAuth(provider: 'google' | 'apple') {
   if (!code) throw new Error('Não recebemos a confirmação do login. Tente novamente.');
   const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
   if (exchangeError) throw exchangeError;
-}
-
-export function signInWithGoogle() {
-  return signInWithOAuth('google');
-}
-
-/** No iPhone usa o login nativo da Apple; nas outras plataformas, o fluxo pelo navegador. */
-export async function signInWithApple() {
-  if (Platform.OS !== 'ios') return signInWithOAuth('apple');
-
-  const rawNonce = Crypto.randomUUID();
-  const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
-  try {
-    const credential = await AppleAuthentication.signInAsync({
-      requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
-      nonce: hashedNonce,
-    });
-    if (!credential.identityToken) throw new Error('A Apple não devolveu o token de acesso.');
-    const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken, nonce: rawNonce });
-    if (error) throw error;
-
-    // A Apple só envia o nome no primeiro login: guardamos no perfil.
-    const name = credential.fullName ? [credential.fullName.givenName, credential.fullName.familyName].filter(Boolean).join(' ') : '';
-    if (name) await supabase.auth.updateUser({ data: { full_name: name } });
-  } catch (error) {
-    if ((error as { code?: string }).code === 'ERR_REQUEST_CANCELED') throw new Error('cancelled');
-    throw error;
-  }
 }
 
 /** Envia um código de 6 dígitos por e-mail (cria a conta se ainda não existir). */
