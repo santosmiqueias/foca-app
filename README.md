@@ -103,6 +103,17 @@ Para funcionar, faça uma vez:
 1. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. No Supabase, em [URL Configuration](https://supabase.com/dashboard/project/lymvirddtmcbfzjazfdf/auth/url-configuration): em **Site URL**, coloque `https://santosmiqueias.github.io/foca-app/` e, em **Redirect URLs**, adicione `https://santosmiqueias.github.io/foca-app/**`.
 
+### Testar o app nativo no iPhone de graça (Expo Go + EAS Update)
+
+A cada push na `main`, o GitHub Actions publica o app no **EAS Update** (workflow `expo-go.yml`). No celular, ele abre pelo app **Expo Go**, sem computador ligado e sem conta Apple Developer.
+
+Configuração (uma vez):
+1. Crie uma conta gratuita em [expo.dev](https://expo.dev/signup).
+2. Em **Account settings → Access tokens**, crie um token (ex.: `github-actions`).
+3. No GitHub, em **Settings → Secrets and variables → Actions → New repository secret**, crie `EXPO_TOKEN` com o token.
+4. Rode o workflow **Publicar no Expo Go** (aba Actions → Run workflow).
+5. No iPhone, instale o **Expo Go**, entre com a mesma conta Expo e abra o projeto **foca** (ou o link da página de updates mostrado no fim do workflow).
+
 ### 4. Publicar nas lojas
 
 ```bash

@@ -53,7 +53,8 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": true,
+      "baseUrl": "/foca-app"
     },
     "description": "Organize provas, trabalhos e tarefas da faculdade, com lembretes e modo foco."
   }
