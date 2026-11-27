@@ -38,6 +38,19 @@ export function shortDateLabel(value: string) {
   return fromISODate(value).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 }
 
+/** "Hoje", "Amanhã", "Ontem" ou "Sex, 12/12" (dia da semana abreviado + data). */
+export function relativeDateLabel(value: string) {
+  const days = daysUntil(value);
+  if (days === 0) return 'Hoje';
+  if (days === 1) return 'Amanhã';
+  if (days === -1) return 'Ontem';
+  const date = fromISODate(value);
+  const weekday = date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${dd}/${mm}`;
+}
+
 export type DueTone = 'overdue' | 'today' | 'soon' | 'later' | 'done';
 
 export function dueInfo(value: string, done: boolean): { tone: DueTone; label: string } {

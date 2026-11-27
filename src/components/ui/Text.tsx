@@ -1,16 +1,18 @@
 import { Text as RNText, type TextProps } from 'react-native';
-import { type, useAppTheme } from '@/theme';
+import { fonts, tabular, type, useAppTheme, type FontWeightName } from '@/theme';
 
 type Variant = keyof typeof type;
-type Tone = 'default' | 'secondary' | 'muted' | 'primary' | 'danger' | 'success' | 'onPrimary';
+type Tone = 'default' | 'secondary' | 'muted' | 'primary' | 'danger' | 'success' | 'warning' | 'focus' | 'onPrimary';
 
 interface Props extends TextProps {
   variant?: Variant;
   tone?: Tone;
+  weight?: FontWeightName;
+  numeric?: boolean;
   center?: boolean;
 }
 
-export function Text({ variant = 'body', tone = 'default', center, style, ...props }: Props) {
+export function Text({ variant = 'body', tone = 'default', weight, numeric, center, style, ...props }: Props) {
   const { colors } = useAppTheme();
   const color = {
     default: colors.text,
@@ -19,7 +21,14 @@ export function Text({ variant = 'body', tone = 'default', center, style, ...pro
     primary: colors.primary,
     danger: colors.danger,
     success: colors.success,
+    warning: colors.warning,
+    focus: colors.onFocusSoft,
     onPrimary: colors.onPrimary,
   }[tone];
-  return <RNText style={[type[variant], { color }, center && { textAlign: 'center' }, style]} {...props} />;
+  return (
+    <RNText
+      style={[type[variant], { color }, weight && { fontFamily: fonts[weight] }, numeric && tabular, center && { textAlign: 'center' }, style]}
+      {...props}
+    />
+  );
 }

@@ -100,7 +100,7 @@ export default function Tasks() {
         accessibilityRole="button"
         accessibilityLabel="Nova tarefa"
         style={({ pressed }) => [styles.fab, { backgroundColor: pressed ? colors.primaryPressed : colors.primary, bottom: insets.bottom + 96 }]}>
-        <Icon name="add" size={28} color="#fff" />
+        <Icon name="add" size={28} color={colors.onPrimary} />
       </Pressable>
     </View>
   );

@@ -1,10 +1,10 @@
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import type { Task } from '@/lib/types';
-import { useData } from '@/providers/DataProvider';
-import { useUndo } from '@/providers/UndoProvider';
-import { spacing } from '@/theme';
+import { motion, spacing, useAppTheme } from '@/theme';
 import { TaskRow } from './TaskRow';
-import { Text } from './ui';
+import { useTaskActions } from './useTaskActions';
+import { Icon, Text } from './ui';
 
 interface Props {
   title: string;
@@ -14,33 +14,37 @@ interface Props {
   hint?: string;
 }
 
-/** Bloco com título e lista de tarefas; concluir mostra um aviso com "Desfazer". */
+/** Bloco com título discreto, contador e as tarefas (com gestos e "Desfazer"). */
 export function TaskSection({ title, tasks, tone = 'default', showDate = true, hint }: Props) {
-  const { toggleTask } = useData();
-  const { show } = useUndo();
+  const { colors } = useAppTheme();
+  const { toggle, postpone, remove } = useTaskActions();
   if (tasks.length === 0) return null;
-
-  function onToggle(task: Task) {
-    toggleTask(task.id)
-      .then(() => show(task.done ? 'Tarefa reaberta.' : 'Boa! Tarefa concluída. 🎉', { onUndo: () => toggleTask(task.id) }))
-      .catch(() => show('Não foi possível atualizar. Verifique sua conexão.', { tone: 'error' }));
-  }
+  const danger = tone === 'danger';
 
   return (
-    <View style={styles.section}>
+    <View style={styles.section} accessibilityRole="list" accessibilityLabel={`${title}, ${tasks.length} ${tasks.length === 1 ? 'item' : 'itens'}`}>
       <View style={styles.header}>
-        <Text variant="caption" tone={tone === 'danger' ? 'danger' : 'secondary'}>{title.toUpperCase()} · {tasks.length}</Text>
-        {hint ? <Text variant="small" tone="muted">{hint}</Text> : null}
+        <View style={styles.titleRow}>
+          {danger && <Icon name="alert" size={14} color={colors.danger} />}
+          <Text variant="smallStrong" weight="semibold" tone={danger ? 'danger' : 'default'} accessibilityRole="header">{title}</Text>
+          <Text variant="small" tone="muted" numeric>{tasks.length}</Text>
+        </View>
+        {hint ? <Text variant="caption" tone="muted">{hint}</Text> : null}
       </View>
       <View style={styles.list}>
-        {tasks.map((task) => <TaskRow key={task.id} task={task} onToggle={onToggle} showDate={showDate} />)}
+        {tasks.map((task) => (
+          <Animated.View key={task.id} entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.fast)} layout={LinearTransition.duration(motion.base)}>
+            <TaskRow task={task} onToggle={toggle} onPostpone={postpone} onDelete={remove} showDate={showDate} />
+          </Animated.View>
+        ))}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.sm },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  section: { gap: spacing.md },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   list: { gap: spacing.sm },
 });

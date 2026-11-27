@@ -1,6 +1,6 @@
 import { forwardRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
-import { radius, spacing, useAppTheme } from '@/theme';
+import { fonts, radius, spacing, useAppTheme } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
@@ -49,5 +49,5 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input({ 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.sm },
   field: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: spacing.lg, minHeight: 54 },
-  input: { flex: 1, fontSize: 16, paddingVertical: spacing.md, ...(Platform.OS === 'web' ? { outlineStyle: 'none' as never } : null) },
+  input: { flex: 1, fontSize: 16, fontFamily: fonts.regular, paddingVertical: spacing.md, ...(Platform.OS === 'web' ? { outlineStyle: 'none' as never } : null) },
 });

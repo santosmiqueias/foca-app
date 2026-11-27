@@ -10,7 +10,8 @@ let html = readFileSync(file, 'utf8');
 
 const tags = [
   `<meta name="description" content="Provas, trabalhos e tarefas num lugar só, com lembretes e modo foco." />`,
-  `<meta name="theme-color" content="#4F46E5" />`,
+  `<meta name="theme-color" content="#F7F7F8" media="(prefers-color-scheme: light)" />`,
+  `<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)" />`,
   `<meta name="mobile-web-app-capable" content="yes" />`,
   `<meta name="apple-mobile-web-app-capable" content="yes" />`,
   `<meta name="apple-mobile-web-app-title" content="Foca" />`,

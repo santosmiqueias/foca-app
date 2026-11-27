@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GoogleMark } from '@/components/BrandMarks';
 import { Icon, Text } from '@/components/ui';
 import { friendlyAuthError, signInWithGoogle } from '@/lib/auth';
-import { radius, spacing, useAppTheme } from '@/theme';
+import { fonts, radius, spacing, useAppTheme } from '@/theme';
 
 const LEGAL_BASE = 'https://santosmiqueias.github.io/foca-app';
 
@@ -32,7 +32,7 @@ export default function Welcome() {
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.wrap, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl }]}>
       <View style={styles.hero}>
         <View style={[styles.logo, { backgroundColor: colors.primary }]}>
-          <Icon name="check" size={34} color="#fff" />
+          <Icon name="check" size={34} color={colors.onPrimary} />
         </View>
         <Text variant="title" tone="primary" center accessibilityRole="header">Foca</Text>
         <Text variant="hero" center>Estude sem se perder.</Text>
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.md },
   social: { minHeight: 54, borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   passwordRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: spacing.sm },
-  link: { fontWeight: '700' },
-  legal: { fontWeight: '500', letterSpacing: 0, marginTop: spacing.sm },
-  legalLink: { fontWeight: '700', letterSpacing: 0, textDecorationLine: 'underline' },
+  link: { fontFamily: fonts.semibold },
+  legal: { letterSpacing: 0, marginTop: spacing.sm },
+  legalLink: { fontFamily: fonts.semibold, letterSpacing: 0, textDecorationLine: 'underline' },
 });

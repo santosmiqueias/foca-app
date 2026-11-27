@@ -3,6 +3,10 @@ import type { ColorValue } from 'react-native';
 
 /** Ícones com o mesmo nome no app inteiro: SF Symbols no iOS e Material Symbols no Android/web. */
 const icons = {
+  cloudOff: { ios: 'icloud.slash', android: 'cloud_off' },
+  postpone: { ios: 'calendar.badge.clock', android: 'event_upcoming' },
+  send: { ios: 'arrow.up', android: 'arrow_upward' },
+  checkOutline: { ios: 'checkmark.circle', android: 'task_alt' },
   home: { ios: 'house.fill', android: 'home' },
   tasks: { ios: 'checklist', android: 'checklist' },
   focus: { ios: 'timer', android: 'timer' },

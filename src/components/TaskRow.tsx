@@ -1,74 +1,175 @@
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { memo } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { dueInfo, kindLabels, shortDateLabel } from '@/lib/dates';
+import { memo, useEffect, useRef } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import ReanimatedSwipeable, { SwipeDirection, type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Animated, { interpolate, interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import { daysUntil, dueInfo, kindLabels, relativeDateLabel } from '@/lib/dates';
 import type { Task } from '@/lib/types';
-import { radius, spacing, useAppTheme } from '@/theme';
+import { motion, radius, spacing, tabular, touchTarget, useAppTheme } from '@/theme';
+import { KindBadge } from './KindBadge';
 import { Icon, Text } from './ui';
 
 interface Props {
   task: Task;
   onToggle: (task: Task) => void;
+  onPostpone?: (task: Task) => void;
+  onDelete?: (task: Task) => void;
   showDate?: boolean;
 }
 
-export const TaskRow = memo(function TaskRow({ task, onToggle, showDate = true }: Props) {
+const ACTION_WIDTH = 76;
+
+export const TaskRow = memo(function TaskRow({ task, onToggle, onPostpone, onDelete, showDate = true }: Props) {
   const { colors } = useAppTheme();
+  const swipeRef = useRef<SwipeableMethods>(null);
+  const done = useSharedValue(task.done ? 1 : 0);
+
+  useEffect(() => {
+    done.value = withSpring(task.done ? 1 : 0, motion.spring);
+  }, [task.done, done]);
+
   const due = dueInfo(task.due_date, task.done);
-  const toneColor = { overdue: colors.danger, today: colors.warning, soon: colors.warning, later: colors.textMuted, done: colors.success }[due.tone];
-  const kindColor = { prova: colors.danger, trabalho: colors.info, tarefa: colors.textSecondary }[task.kind];
-  const kindBg = { prova: colors.dangerSoft, trabalho: colors.infoSoft, tarefa: colors.surfaceAlt }[task.kind];
+  const overdue = due.tone === 'overdue';
+  const today = due.tone === 'today';
+  const dateText = overdue ? due.label : today ? 'Vence hoje' : relativeDateLabel(task.due_date);
+  const dateColor = overdue ? colors.danger : today ? colors.warning : colors.textMuted;
+  const canPostpone = !!onPostpone && !task.done && daysUntil(task.due_date) < 1;
+
+  const boxStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(done.value, [0, 1], [colors.surface, colors.primary]),
+    borderColor: interpolateColor(done.value, [0, 1], [overdue ? colors.danger : colors.borderStrong, colors.primary]),
+  }));
+  const checkStyle = useAnimatedStyle(() => ({
+    opacity: done.value,
+    transform: [{ scale: interpolate(done.value, [0, 1], [0.4, 1]) }],
+  }));
+  const bodyStyle = useAnimatedStyle(() => ({ opacity: interpolate(done.value, [0, 1], [1, 0.55]) }));
+
+  const a11yActions = [
+    { name: 'toggle', label: task.done ? 'Reabrir' : 'Concluir' },
+    ...(canPostpone ? [{ name: 'postpone', label: 'Adiar para amanhã' }] : []),
+    ...(onDelete ? [{ name: 'delete', label: 'Excluir' }] : []),
+  ];
 
   return (
-    <Pressable
-      onPress={() => router.push({ pathname: '/task/[id]', params: { id: task.id } })}
-      accessibilityRole="button"
-      accessibilityLabel={`${kindLabels[task.kind]}: ${task.title}. ${due.label}.`}
-      accessibilityHint="Toque para editar"
-      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.surfaceAlt : colors.surface, borderColor: colors.border }]}>
-      <Pressable
-        hitSlop={10}
-        onPress={() => {
-          if (Platform.OS !== 'web') Haptics.notificationAsync(task.done ? Haptics.NotificationFeedbackType.Warning : Haptics.NotificationFeedbackType.Success);
-          onToggle(task);
-        }}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: task.done }}
-        accessibilityLabel={task.done ? 'Marcar como pendente' : 'Marcar como concluída'}
-        style={[styles.check, { borderColor: task.done ? colors.success : colors.border, backgroundColor: task.done ? colors.success : 'transparent' }]}>
-        {task.done && <Icon name="check" size={14} color="#fff" />}
-      </Pressable>
-
-      <View style={styles.body}>
-        <Text variant="bodyStrong" numberOfLines={2} style={task.done && { textDecorationLine: 'line-through', color: colors.textMuted }}>
-          {task.title}
-        </Text>
-        <View style={styles.meta}>
-          {task.kind !== 'tarefa' && (
-            <View style={[styles.badge, { backgroundColor: kindBg }]}>
-              <Text variant="caption" style={{ color: kindColor }}>{kindLabels[task.kind].toUpperCase()}</Text>
-            </View>
+    <ReanimatedSwipeable
+      ref={swipeRef}
+      friction={1.6}
+      leftThreshold={ACTION_WIDTH * 0.8}
+      rightThreshold={ACTION_WIDTH * 0.5}
+      overshootLeft={false}
+      overshootRight={false}
+      containerStyle={styles.swipeContainer}
+      renderLeftActions={(progress) => (
+        <SwipeAction progress={progress} side="left" color={task.done ? colors.surfaceAlt : colors.primary}
+          fg={task.done ? colors.text : colors.onPrimary} icon={task.done ? 'reset' : 'check'} label={task.done ? 'Reabrir' : 'Concluir'} />
+      )}
+      renderRightActions={onDelete || canPostpone ? (progress) => (
+        <View style={styles.rightActions}>
+          {canPostpone && (
+            <ActionButton label="Amanhã" icon="postpone" bg={colors.surfaceAlt} fg={colors.text} progress={progress}
+              onPress={() => { swipeRef.current?.close(); onPostpone?.(task); }} />
           )}
-          {task.subject ? <Text variant="small" tone="secondary" numberOfLines={1} style={styles.subject}>{task.subject}</Text> : null}
-          {showDate && (
-            <Text variant="small" style={{ color: toneColor, fontWeight: '600' }}>
-              {due.tone === 'later' ? shortDateLabel(task.due_date) : due.label}
-            </Text>
+          {onDelete && (
+            <ActionButton label="Excluir" icon="trash" bg={colors.dangerSoft} fg={colors.danger} progress={progress}
+              onPress={() => { swipeRef.current?.close(); onDelete(task); }} />
           )}
-          {task.remind && !task.done && <Icon name="bell" size={12} color={colors.textMuted} />}
         </View>
-      </View>
-      <Icon name="chevron" size={14} color={colors.textMuted} />
-    </Pressable>
+      ) : undefined}
+      onSwipeableOpen={(direction) => {
+        // Deslizar para a direita (abre as ações da esquerda) conclui ou reabre direto.
+        if (direction === SwipeDirection.RIGHT) {
+          swipeRef.current?.close();
+          onToggle(task);
+        }
+      }}>
+      <Pressable
+        onPress={() => router.push({ pathname: '/task/[id]', params: { id: task.id } })}
+        accessibilityRole="button"
+        accessibilityLabel={`${kindLabels[task.kind]}: ${task.title}${task.subject ? `, ${task.subject}` : ''}. ${task.done ? 'Concluída' : dateText}.${task.remind && !task.done ? ' Lembrete ativado.' : ''}`}
+        accessibilityHint="Toque para editar. Deslize para concluir, adiar ou excluir."
+        accessibilityActions={a11yActions}
+        onAccessibilityAction={(event) => {
+          if (event.nativeEvent.actionName === 'toggle') onToggle(task);
+          if (event.nativeEvent.actionName === 'postpone') onPostpone?.(task);
+          if (event.nativeEvent.actionName === 'delete') onDelete?.(task);
+        }}
+        style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.surfaceAlt : colors.surface, borderColor: colors.border }]}>
+        <Pressable
+          onPress={() => onToggle(task)}
+          hitSlop={8}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: task.done }}
+          accessibilityLabel={task.done ? `Reabrir ${task.title}` : `Concluir ${task.title}`}
+          style={styles.checkHit}>
+          <Animated.View style={[styles.check, boxStyle]}>
+            <Animated.View style={checkStyle}>
+              <Icon name="check" size={14} color={colors.onPrimary} />
+            </Animated.View>
+          </Animated.View>
+        </Pressable>
+
+        <Animated.View style={[styles.body, bodyStyle]}>
+          <Text variant="bodyStrong" numberOfLines={2} style={task.done && { textDecorationLine: 'line-through', color: colors.textMuted }}>
+            {task.title}
+          </Text>
+          <View style={styles.meta}>
+            {task.kind !== 'tarefa' && <KindBadge kind={task.kind} />}
+            {task.subject ? <Text variant="small" tone="secondary" numberOfLines={1} style={styles.subject}>{task.subject}</Text> : null}
+            {showDate && !task.done && (
+              <View style={styles.date}>
+                {overdue && <Icon name="alert" size={12} color={dateColor} />}
+                <Text variant="small" weight={overdue || today ? 'semibold' : 'regular'} style={[{ color: dateColor }, tabular]}>{dateText}</Text>
+              </View>
+            )}
+            {task.remind && !task.done && <Icon name="bell" size={12} color={colors.textMuted} />}
+          </View>
+        </Animated.View>
+      </Pressable>
+    </ReanimatedSwipeable>
   );
 });
 
+function SwipeAction({ progress, side, color, fg, icon, label }: {
+  progress: SharedValue<number>; side: 'left' | 'right'; color: string; fg: string; icon: 'check' | 'reset'; label: string;
+}) {
+  const style = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 0.5, 1], [0, 0.6, 1]) }));
+  return (
+    <Animated.View style={[styles.leftAction, { backgroundColor: color, alignItems: side === 'left' ? 'flex-start' : 'flex-end' }, style]}>
+      <View style={styles.leftActionInner}>
+        <Icon name={icon} size={18} color={fg} />
+        <Text variant="smallStrong" style={{ color: fg }}>{label}</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
+function ActionButton({ label, icon, bg, fg, onPress, progress }: {
+  label: string; icon: 'postpone' | 'trash'; bg: string; fg: string; onPress: () => void; progress: SharedValue<number>;
+}) {
+  const style = useAnimatedStyle(() => ({ opacity: withTiming(progress.value > 0.1 ? 1 : 0, { duration: motion.fast }) }));
+  return (
+    <Animated.View style={style}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+        style={({ pressed }) => [styles.actionButton, { backgroundColor: bg, opacity: pressed ? 0.8 : 1 }]}>
+        <Icon name={icon} size={18} color={fg} />
+        <Text variant="caption" style={{ color: fg }}>{label}</Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.md, borderWidth: 1 },
-  check: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  body: { flex: 1, gap: 4 },
-  meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
-  badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6 },
-  subject: { maxWidth: 160 },
+  swipeContainer: { borderRadius: radius.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md, paddingRight: spacing.lg, paddingLeft: spacing.xs, borderRadius: radius.md, borderWidth: 1 },
+  checkHit: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  body: { flex: 1, gap: 6 },
+  meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: spacing.sm, rowGap: 4 },
+  subject: { maxWidth: 180 },
+  date: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  leftAction: { flex: 1, justifyContent: 'center', borderRadius: radius.md, marginRight: -radius.md, paddingLeft: spacing.lg },
+  leftActionInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  rightActions: { flexDirection: 'row', gap: spacing.xs, paddingLeft: spacing.sm },
+  actionButton: { width: ACTION_WIDTH, height: '100%', minHeight: 64, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', gap: 4 },
 });

@@ -120,7 +120,7 @@ export function TaskForm({ initial, submitLabel, onSubmit, onDelete, title: scre
               <Text variant="bodyStrong" style={{ flex: 1 }}>
                 {fromISODate(dueDate).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
               </Text>
-              <Text variant="small" tone="primary" style={{ fontWeight: '700' }}>Alterar</Text>
+              <Text variant="small" weight="semibold">Alterar</Text>
             </Pressable>
           ) : (
             <Text variant="small" tone="secondary">Data: {fromISODate(dueDate).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>

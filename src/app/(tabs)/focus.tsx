@@ -9,7 +9,7 @@ import { todayISO } from '@/lib/dates';
 import { ensureNotificationPermission } from '@/lib/notifications';
 import { useData } from '@/providers/DataProvider';
 import { useUndo } from '@/providers/UndoProvider';
-import { spacing, useAppTheme } from '@/theme';
+import { fonts, spacing, useAppTheme } from '@/theme';
 
 type Mode = 'foco' | 'pausa';
 const presets = { foco: [25, 50], pausa: [5, 10] } as const;
@@ -206,7 +206,7 @@ function Stat({ value, unit, label }: { value: string; unit: string; label: stri
 const styles = StyleSheet.create({
   modes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   ringWrap: { alignItems: 'center', paddingVertical: spacing.sm },
-  clock: { fontSize: 56, fontWeight: '800', fontVariant: ['tabular-nums'], letterSpacing: -1 },
+  clock: { fontSize: 56, fontFamily: fonts.bold, fontVariant: ['tabular-nums'], letterSpacing: -1.5 },
   taskName: { maxWidth: 180 },
   controls: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },

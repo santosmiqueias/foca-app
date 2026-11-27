@@ -7,3 +7,18 @@
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
+
+/* Foco visível para navegação por teclado na web (Tab). */
+:focus-visible {
+  outline: 2px solid #18181b;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :focus-visible { outline-color: #f4f4f5; }
+}
+/* Campos de texto já mostram o foco pela borda do próprio componente. */
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
