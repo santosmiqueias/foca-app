@@ -29,8 +29,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx expo export --platform web --output-dir dist
-      # Fallback de SPA: abrir /foca-app/tasks direto (ou recarregar) também funciona.
-      - run: cp dist/index.html dist/404.html
+      # Ícone, nome e tela cheia ao "Adicionar à Tela de Início" + fallback de rotas (404.html).
+      - run: node scripts/web-pwa.mjs dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
