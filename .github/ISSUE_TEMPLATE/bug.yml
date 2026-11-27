@@ -1,0 +1,23 @@
+name: Algo não funcionou
+description: Conte o que aconteceu de errado no app
+labels: [bug]
+body:
+  - type: textarea
+    id: o-que
+    attributes:
+      label: O que aconteceu?
+      description: O que você fez, o que esperava e o que apareceu.
+    validations:
+      required: true
+  - type: dropdown
+    id: onde
+    attributes:
+      label: Onde?
+      options: [iPhone (Expo Go), Android (Expo Go), Navegador (site), Outro]
+    validations:
+      required: true
+  - type: textarea
+    id: print
+    attributes:
+      label: Print ou vídeo (opcional)
+      description: Antes de enviar, confira se não aparece e-mail, senha ou outro dado pessoal.

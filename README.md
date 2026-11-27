@@ -1,8 +1,31 @@
-# Foca
+<p align="center">
+  <img src="assets/images/icon.png" width="96" height="96" alt="Ícone do Foca" />
+</p>
 
-**Foca** é um app mobile (Android e iPhone) para estudantes organizarem **provas, trabalhos e tarefas**, com **lembretes** na hora certa e um **modo foco (Pomodoro)**. Pensado para ser rápido: abrir, digitar uma frase e pronto.
+<h1 align="center">Foca</h1>
 
-Feito com **Expo (React Native + TypeScript)** e **Supabase** (contas, banco de dados e segurança por usuário).
+<p align="center">
+  <strong>Provas, trabalhos e tarefas num lugar só. Abrir, digitar uma frase e pronto.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/santosmiqueias/foca-app/actions/workflows/ci.yml"><img src="https://github.com/santosmiqueias/foca-app/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://santosmiqueias.github.io/foca-app/"><img src="https://img.shields.io/badge/testar-no%20navegador-18181B" alt="Testar no navegador" /></a>
+  <img src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo" alt="Expo SDK 58" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3ECF8E?logo=supabase&logoColor=white" alt="Supabase" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/hoje.png" width="19%" alt="Tela Hoje" />
+  <img src="docs/screenshots/criacao-rapida.png" width="19%" alt="Criação rápida por frase" />
+  <img src="docs/screenshots/tarefas.png" width="19%" alt="Tarefas" />
+  <img src="docs/screenshots/foco.png" width="19%" alt="Modo foco" />
+  <img src="docs/screenshots/hoje-escuro.png" width="19%" alt="Tema escuro" />
+</p>
+
+**Foca** é um app mobile (Android e iPhone) para estudantes organizarem **provas, trabalhos e tarefas**, com **lembretes** na hora certa e um **modo foco (Pomodoro)**. Feito com **Expo (React Native + TypeScript)** e **Supabase** (contas, banco de dados e segurança por usuário).
+
+**Testar agora:** [santosmiqueias.github.io/foca-app](https://santosmiqueias.github.io/foca-app/) (no computador abre dentro de uma moldura de celular; no iPhone, use "Adicionar à Tela de Início").
 
 ## O que o app faz
 
@@ -42,8 +65,8 @@ src/
   providers/           # Auth, Settings (preferências na conta), Data (cache + fila + sync), Undo
   theme/               # paleta Grafite, Inter, espaçamentos, sombras, animações
 supabase/migrations/   # tabelas, RLS, funções (exclusão de conta, turmas)
-e2e/                   # teste de ponta a ponta da versão web (Supabase simulado)
-docs/                  # auditoria e decisões de design
+e2e/                   # teste de ponta a ponta e capturas de tela (Supabase simulado)
+docs/                  # auditoria, decisões de design e capturas de tela
 ```
 
 ---
@@ -154,6 +177,10 @@ npm run check           # tipos + lint + testes unitários
 
 ```bash
 npx expo export --platform web && node scripts/web-pwa.mjs && node e2e/smoke.cjs   # teste de ponta a ponta
+```
+
+```bash
+node e2e/screenshots.cjs http://localhost:4320/foca-app/   # refaz as capturas do README (com o site servido por scripts/serve-pages.cjs)
 ```
 
 ```bash

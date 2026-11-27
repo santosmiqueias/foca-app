@@ -8,7 +8,6 @@
     "scheme": "foca",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.focaapp.app",
       "supportsTablet": true,
       "infoPlist": {
