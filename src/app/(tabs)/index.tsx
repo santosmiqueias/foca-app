@@ -3,6 +3,7 @@ import { StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { DaySummary } from '@/components/DaySummary';
 import { EmptyState } from '@/components/EmptyState';
 import { FocusCard } from '@/components/FocusCard';
+import { HabitsToday } from '@/components/HabitsToday';
 import { NotificationPrompt } from '@/components/NotificationPrompt';
 import { PlanningCards } from '@/components/PlanningCards';
 import { QuickAdd, type QuickAddHandle } from '@/components/QuickAdd';
@@ -92,6 +93,8 @@ export default function Today() {
         <>
           <DaySummary doneToday={stats.doneToday.length} totalToday={totalToday} overdue={stats.overdue.length} today={stats.today.length}
             upcoming={stats.upcoming.length} onSelect={scrollTo} />
+
+          <HabitsToday />
 
           <PlanningCards hasPinned={stats.pinned.length > 0} pendingCount={stats.pendingCount} weekday={now.getDay()} />
 

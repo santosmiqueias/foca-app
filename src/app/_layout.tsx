@@ -9,17 +9,19 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SetupNotice } from '@/components/SetupNotice';
 import { Button, Icon, Text } from '@/components/ui';
+import { HABIT_DONE_ACTION, HABIT_SNOOZE_ACTION } from '@/lib/habitNotifications';
 import { reportError, track } from '@/lib/monitoring';
 import { useNotificationResponse } from '@/lib/useNotificationResponse';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { DataProvider } from '@/providers/DataProvider';
+import { HabitsProvider, useHabits } from '@/providers/HabitsProvider';
 import { SettingsProvider, useSettings } from '@/providers/SettingsProvider';
 import { UndoProvider } from '@/providers/UndoProvider';
 import { spacing, ThemeOverrideContext, useAppTheme } from '@/theme';
@@ -32,11 +34,35 @@ function useNotificationRouting(enabled: boolean) {
   useEffect(() => {
     if (!enabled || !response || Platform.OS === 'web') return;
     const data = response.notification.request.content.data as { kind?: string; taskId?: string | null } | undefined;
+    if (data?.kind === 'habit') return; // tratado em useHabitNotificationActions
     track('reminder_opened', { kind: data?.kind ?? 'unknown' });
     if (data?.kind === 'ritual') router.push('/ritual');
     else if (data?.kind === 'weekly') router.push('/weekly');
     else if (data?.taskId) router.push({ pathname: '/task/[id]', params: { id: data.taskId } });
   }, [enabled, response]);
+}
+
+/**
+ * Botões da notificação de hábito: "Feito" marca o dia, "Adiar" lembra de novo em 15 min; tocar no aviso abre a rotina.
+ * Espera a rotina carregar do aparelho e trata cada toque uma vez só.
+ */
+function useHabitNotificationActions(enabled: boolean) {
+  const response = useNotificationResponse();
+  const { ready, markDone, snooze } = useHabits();
+  const handled = useRef(new Set<string>());
+  useEffect(() => {
+    if (!enabled || !ready || !response || Platform.OS === 'web') return;
+    const { request, date } = response.notification;
+    const data = request.content.data as { kind?: string; habitId?: string } | undefined;
+    if (data?.kind !== 'habit' || !data.habitId) return;
+    const key = `${request.identifier}|${response.actionIdentifier}|${date}`;
+    if (handled.current.has(key)) return;
+    handled.current.add(key);
+    track('reminder_opened', { kind: `habit:${response.actionIdentifier === HABIT_DONE_ACTION ? 'done' : response.actionIdentifier === HABIT_SNOOZE_ACTION ? 'snooze' : 'open'}` });
+    if (response.actionIdentifier === HABIT_DONE_ACTION) markDone(data.habitId);
+    else if (response.actionIdentifier === HABIT_SNOOZE_ACTION) snooze(data.habitId);
+    else router.push('/habits');
+  }, [enabled, ready, response, markDone, snooze]);
 }
 
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
@@ -47,6 +73,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const needsOnboarding = !!session && !settings.onboarded;
 
   useNotificationRouting(ready && !!session && !needsOnboarding);
+  useHabitNotificationActions(ready && !!session && !needsOnboarding);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => undefined);
@@ -70,6 +97,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="weekly" options={{ presentation: 'modal' }} />
         <Stack.Screen name="groups" />
         <Stack.Screen name="subjects" />
+        <Stack.Screen name="habits" />
+        <Stack.Screen name="habit/[id]" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>
   );
@@ -110,9 +139,11 @@ export default function RootLayout() {
             <SettingsProvider>
               <ThemedShell>
                 <DataProvider>
-                  <UndoProvider>
-                    <RootNavigator fontsReady={fontsReady} />
-                  </UndoProvider>
+                  <HabitsProvider>
+                    <UndoProvider>
+                      <RootNavigator fontsReady={fontsReady} />
+                    </UndoProvider>
+                  </HabitsProvider>
                 </DataProvider>
               </ThemedShell>
             </SettingsProvider>

@@ -19,6 +19,7 @@ const icons = {
   calendar: { ios: 'calendar', android: 'calendar_today' },
   clock: { ios: 'clock', android: 'schedule' },
   bell: { ios: 'bell.fill', android: 'notifications' },
+  bellOff: { ios: 'bell.slash', android: 'notifications_off' },
   trash: { ios: 'trash', android: 'delete' },
   edit: { ios: 'pencil', android: 'edit' },
   close: { ios: 'xmark', android: 'close' },
