@@ -26,6 +26,8 @@ export type EventName =
   | 'group_created'
   | 'group_joined'
   | 'reminder_opened'
+  | 'habit_created'
+  | 'habit_done_from_notification'
   | 'app_opened';
 
 export function track(name: EventName, props: Record<string, string | number | boolean | null> = {}) {

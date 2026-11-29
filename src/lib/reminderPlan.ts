@@ -19,8 +19,11 @@ interface ReminderSettings {
   weeklyReview: boolean;
 }
 
-/** O iOS guarda no máximo 64 notificações agendadas por app; deixamos folga para o timer do foco. */
-export const MAX_SCHEDULED = 50;
+/**
+ * O iOS guarda no máximo 64 notificações agendadas por app: 40 para prazos, 20 para hábitos (ver habits.ts)
+ * e folga para o timer do foco e os lembretes adiados.
+ */
+export const MAX_SCHEDULED = 40;
 
 function at(day: string, hour: number, minute = 0) {
   const [y, m, d] = day.split('-').map(Number);
