@@ -49,7 +49,6 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
     // Zera o estado ao trocar de conta antes de carregar a nova.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset intencional na troca de conta
     setReady(false);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- idem
     setStore(empty);
     if (!user) return;
     AsyncStorage.getItem(storageKey(user.id))

@@ -131,7 +131,7 @@ export default function HabitScreen() {
       <View style={[styles.switchRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="bodyStrong">Me lembrar no horário</Text>
-          <Text variant="small" tone="muted">Um aviso só, com os botões "Feito" e "Adiar 15 min".</Text>
+          <Text variant="small" tone="muted">{'Um aviso só, com os botões “Feito” e “Adiar 15 min”.'}</Text>
         </View>
         <Switch value={remind} onValueChange={setRemind} accessibilityLabel="Me lembrar no horário" />
       </View>
