@@ -204,3 +204,7 @@ select name, count(*) from events where created_at > now() - interval '7 days' g
 - Entrar com Apple (exige conta Apple paga)
 - Grade de horários das aulas, faltas e notas
 - Sincronização em tempo real entre aparelhos (Supabase Realtime)
+
+## Licença
+
+Código sob a [licença MIT](LICENSE).

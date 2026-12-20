@@ -1,9 +1,10 @@
 name: Manter o Supabase ativo
 
-# O plano gratuito do Supabase pausa projetos sem atividade. Uma consulta leve por semana evita isso.
+# O plano gratuito do Supabase pausa projetos sem atividade por 7 dias. Uma consulta leve duas vezes
+# por semana evita isso (só uma por semana deixou o projeto pausar em dezembro de 2026).
 on:
   schedule:
-    - cron: '17 12 * * 1'
+    - cron: '17 12 * * 1,4'
   workflow_dispatch:
 
 jobs:
