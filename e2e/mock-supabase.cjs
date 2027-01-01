@@ -39,8 +39,10 @@ function createMock({ url, user }) {
       const fn = u.pathname.split('/').pop();
       const body = request.postDataJSON() || {};
       if (fn === 'create_group') {
-        const group = { id: crypto.randomUUID(), name: body.group_name, code: 'K7Q2MP', owner_id: state.user.id, created_at: now() };
+        const kind = body.group_kind || 'colaborativa';
+        const group = { id: crypto.randomUUID(), name: body.group_name, code: 'K7Q2MP', owner_id: state.user.id, kind, created_at: now() };
         db.groups.push(group);
+        db.group_members.push({ group_id: group.id, user_id: state.user.id, role: kind === 'aula' ? 'professor' : 'owner' });
         return json(route, 200, group);
       }
       if (fn === 'join_group') {

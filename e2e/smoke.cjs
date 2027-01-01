@@ -126,6 +126,12 @@ function check(name, ok, detail = '') {
     await page.getByRole('button', { name: 'Criar' }).click();
     await page.getByText('K7Q2MP').first().waitFor({ timeout: 5000 });
     check('Turma criada com código', mock.db.groups.length === 1);
+    check('Turma com colegas é colaborativa', mock.db.groups[0].kind === 'colaborativa');
+    await page.getByRole('button', { name: 'Sou professor' }).click();
+    await page.getByLabel('Nome da nova turma').fill('Banco de Dados');
+    await page.getByRole('button', { name: 'Criar' }).click();
+    await page.getByRole('button', { name: 'Publicar atividade' }).waitFor({ timeout: 5000 });
+    check('Turma de aula criada com o professor', mock.db.groups[1]?.kind === 'aula' && mock.db.group_members.some((m) => m.group_id === mock.db.groups[1].id && m.role === 'professor'));
     await shot('08-turmas');
 
     // 8) Ritual e resumo semanal abrem

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fromISODate, kindLabels, shortDateLabel, toISODate, todayISO } from '@/lib/dates';
+import { canPostInGroup } from '@/lib/groups';
 import type { TaskInput, TaskKind } from '@/lib/types';
 import { useData } from '@/providers/DataProvider';
 import { useSettings } from '@/providers/SettingsProvider';
@@ -43,6 +44,8 @@ export function TaskForm({ initial, submitLabel, onSubmit, onDelete, title: scre
   const [dueTime, setDueTime] = useState<string | null>(initial?.due_time ?? null);
   const [timeText, setTimeText] = useState(initial?.due_time ?? '');
   const [groupId, setGroupId] = useState<string | undefined>(presetGroup);
+  // Em turma de aula, só o professor publica: o aluno não vê a turma como opção.
+  const postableGroups = groups.filter(canPostInGroup);
   const { settings } = useSettings();
   const { show } = useUndo();
   const plan = taskId ? blocks.filter((b) => b.task_id === taskId).sort((a, b) => a.day.localeCompare(b.day)) : [];
@@ -194,12 +197,12 @@ export function TaskForm({ initial, submitLabel, onSubmit, onDelete, title: scre
           )}
         </View>
 
-        {!taskId && groups.length > 0 && (
+        {!taskId && postableGroups.length > 0 && (
           <View style={styles.block}>
             <Text variant="caption" tone="secondary">COMPARTILHAR COM A TURMA</Text>
             <View style={styles.row}>
               <Chip label="Só eu" selected={!groupId} onPress={() => setGroupId(undefined)} />
-              {groups.map((g) => <Chip key={g.id} label={g.name} icon="user" selected={groupId === g.id} onPress={() => setGroupId(g.id)} />)}
+              {postableGroups.map((g) => <Chip key={g.id} label={g.name} icon="user" selected={groupId === g.id} onPress={() => setGroupId(g.id)} />)}
             </View>
           </View>
         )}

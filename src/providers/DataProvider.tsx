@@ -6,7 +6,7 @@ import { cancelAllReminders, reconcileReminders } from '@/lib/notifications';
 import { computeStats, isoDay, planStudyBlocks, shiftDay, type TodayStats } from '@/lib/stats';
 import { supabase } from '@/lib/supabase';
 import { enqueue, isNetworkError, latestUpdate, mergeRemote, type NewOutboxOp, type OutboxOp } from '@/lib/sync';
-import type { FocusSession, Group, GroupTask, StudyBlock, Subject, Task, TaskInput } from '@/lib/types';
+import type { FocusSession, Group, GroupKind, GroupRole, GroupTask, StudyBlock, Subject, Task, TaskInput } from '@/lib/types';
 import { uuid } from '@/lib/uuid';
 import { useAuth } from './AuthProvider';
 import { useSettings } from './SettingsProvider';
@@ -58,7 +58,7 @@ interface DataState {
   createPlan: (taskId: string) => Promise<StudyBlock[]>;
   removePlan: (taskId: string) => Promise<void>;
   toggleBlock: (id: string) => Promise<void>;
-  createGroup: (name: string) => Promise<Group>;
+  createGroup: (name: string, kind?: GroupKind) => Promise<Group>;
   joinGroup: (code: string) => Promise<Group>;
   leaveGroup: (groupId: string) => Promise<void>;
 }
@@ -197,18 +197,21 @@ function DataStore({ children }: { children: ReactNode }) {
         ? supabase.from('study_blocks').select('*').gt('updated_at', s.lastSync.study_blocks)
         : supabase.from('study_blocks').select('*').is('deleted_at', null).gte('day', since90);
 
-      const [tasksRes, subjectsRes, blocksRes, sessionsRes, groupsRes, doneRes] = await Promise.all([
+      const [tasksRes, subjectsRes, blocksRes, sessionsRes, groupsRes, doneRes, rolesRes] = await Promise.all([
         taskQuery,
         subjectQuery,
         blockQuery,
         supabase.from('focus_sessions').select('*').gt('started_at', sessionsSince).order('started_at', { ascending: false }),
         supabase.from('groups').select('*'),
         supabase.from('group_task_done').select('group_task_id'),
+        supabase.from('group_members').select('group_id, role').eq('user_id', user.id),
       ]);
-      const firstError = [tasksRes, subjectsRes, blocksRes, sessionsRes, groupsRes, doneRes].find((r) => r.error)?.error;
+      const firstError = [tasksRes, subjectsRes, blocksRes, sessionsRes, groupsRes, doneRes, rolesRes].find((r) => r.error)?.error;
       if (firstError) throw firstError;
 
-      const groups = (groupsRes.data ?? []) as Group[];
+      // Papel do usuário em cada turma (professor, aluno...), usado para esconder o que ele não pode fazer.
+      const myRoles = new Map((rolesRes.data as { group_id: string; role: GroupRole }[]).map((m) => [m.group_id, m.role]));
+      const groups = ((groupsRes.data ?? []) as Group[]).map((g) => ({ ...g, my_role: myRoles.get(g.id) }));
       let groupTasks: GroupTask[] = [];
       if (groups.length) {
         const gt = await supabase.from('group_tasks').select('*').in('group_id', groups.map((g) => g.id)).is('deleted_at', null).gte('due_date', shiftDay(isoDay(new Date()), -30));
@@ -480,12 +483,13 @@ function DataStore({ children }: { children: ReactNode }) {
     push({ table: 'study_blocks', type: 'patch', id, changes: { done, done_at } });
   }, [patchStore, push]);
 
-  const createGroup = useCallback(async (name: string) => {
-    const { data, error: err } = await supabase.rpc('create_group', { group_name: name.trim(), member_name: displayName || null });
+  const createGroup = useCallback(async (name: string, kind: GroupKind = 'colaborativa') => {
+    const { data, error: err } = await supabase.rpc('create_group', { group_name: name.trim(), member_name: displayName || null, group_kind: kind });
     if (err) throw err;
-    const group = data as Group;
+    // Quem cria turma de aula é o professor; na colaborativa, o dono.
+    const group: Group = { ...(data as Group), my_role: kind === 'aula' ? 'professor' : 'owner' };
     patchStore((s) => ({ ...s, groups: [...s.groups, group] }));
-    track('group_created');
+    track('group_created', { kind });
     return group;
   }, [displayName, patchStore]);
 

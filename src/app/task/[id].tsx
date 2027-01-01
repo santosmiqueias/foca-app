@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { TaskForm } from '@/components/TaskForm';
+import { canEditGroupTask } from '@/lib/groups';
 import { Button, Text } from '@/components/ui';
 import { useAuth } from '@/providers/AuthProvider';
 import { useData } from '@/providers/DataProvider';
@@ -11,7 +12,7 @@ export default function EditTask() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useAppTheme();
   const { user } = useAuth();
-  const { tasks, updateTask, deleteTask, restoreTask } = useData();
+  const { tasks, groups, updateTask, deleteTask, restoreTask } = useData();
   const { show } = useUndo();
   const task = tasks.find((item) => item.id === id);
 
@@ -25,7 +26,8 @@ export default function EditTask() {
   }
 
   const shared = task.source === 'group';
-  const readOnly = shared && task.created_by !== user?.id;
+  // Mesma regra do banco: autor ou dono, e só se ainda puder publicar (turma de aula: professor).
+  const readOnly = shared && !canEditGroupTask(task, groups.find((g) => g.id === task.group_id), user?.id);
 
   return (
     <TaskForm

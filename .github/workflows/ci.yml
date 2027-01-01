@@ -37,9 +37,23 @@ jobs:
       - name: Testes unitários (parser, sincronização, lembretes)
         run: npx jest --ci
 
+  # 1b) Banco: aplica todas as migrations num Postgres local do Supabase e roda os testes de
+  #     permissão (pgTAP). Não toca no projeto de produção.
+  banco:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+      - name: Subir o banco local com as migrations
+        run: supabase db start
+      - name: Testes de permissão (RLS e funções)
+        run: supabase test db
+
   # 2) Build web + teste de ponta a ponta no navegador (Supabase simulado).
   web:
-    needs: checks
+    needs: [checks, banco]
     runs-on: ubuntu-24.04  # Playwright 1.57 ainda não suporta o 26.04
     env:
       EXPO_PUBLIC_BASE_URL: /${{ github.event.repository.name }}

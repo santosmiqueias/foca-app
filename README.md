@@ -37,7 +37,7 @@
 - **Plano de revisão automático**: ao criar uma prova, blocos de estudo em D-7, D-4, D-2 e D-1 que aparecem em Hoje e iniciam o foco.
 - **Modo foco**: 15/25/50 min, pausa longa a cada 4 ciclos, sobrevive ao app fechado, pergunta se você concluiu a tarefa, meta diária e sequência flexível (1 dia de descanso por semana).
 - **Ritual da manhã e resumo semanal**: escolher 3 prioridades em 30 segundos; resumo de domingo com o que vem pela frente.
-- **Turmas**: prazos compartilhados por código de convite; cada um conclui no seu app.
+- **Turmas**: por código de convite, de dois tipos. **Com colegas** (colaborativa): qualquer membro cadastra prazos para todos. **De aula**: só o professor publica atividades, e quem entra pelo código é aluno. Cada um conclui no seu app. As permissões são garantidas pelo banco (RLS), não só pela tela.
 - **Offline de verdade**: tudo é salvo no aparelho e entra numa fila que sincroniza quando a internet volta, sem duplicar. Na web, o app abre sem internet depois da primeira visita.
 - **Perfil**: nome, preferências (lembretes, foco, meta, tema claro/escuro/automático), matérias, turmas, exportar dados (LGPD) e excluir conta com confirmação forte.
 
@@ -64,7 +64,8 @@ src/
     monitoring.ts      # erros e eventos de uso (tabelas do Supabase)
   providers/           # Auth, Settings (preferências na conta), Data (cache + fila + sync), Undo
   theme/               # paleta Grafite, Inter, espaçamentos, sombras, animações
-supabase/migrations/   # tabelas, RLS, funções (exclusão de conta, turmas)
+supabase/migrations/   # tabelas, RLS, funções (exclusão de conta, turmas, papéis)
+supabase/tests/        # testes de permissão do banco (pgTAP)
 e2e/                   # teste de ponta a ponta e capturas de tela (Supabase simulado)
 docs/                  # auditoria, decisões de design e capturas de tela
 ```
@@ -173,6 +174,7 @@ Antes de enviar, você vai precisar de: ícone e splash definitivos (`assets/ima
 
 ```bash
 npm run check           # tipos + lint + testes unitários
+npx supabase db start && npx supabase test db   # banco local em Docker + testes de permissão (pgTAP)
 ```
 
 ```bash
@@ -189,7 +191,7 @@ npx expo-doctor         # diagnóstico de dependências
 
 ## Testes, CI e monitoramento
 
-- O workflow `.github/workflows/ci.yml` roda a cada push e PR: TypeScript, lint, testes unitários, build web e um **teste de ponta a ponta no navegador** (`e2e/smoke.cjs`, com um Supabase simulado). Só depois de tudo passar ele publica no GitHub Pages e, se houver o segredo `EXPO_TOKEN`, no Expo Go.
+- O workflow `.github/workflows/ci.yml` roda a cada push e PR: TypeScript, lint, testes unitários, **testes de permissão do banco** (as migrations aplicadas num Postgres local do Supabase e verificadas com pgTAP: aluno não publica em turma de aula, ninguém muda o próprio papel etc.), build web e um **teste de ponta a ponta no navegador** (`e2e/smoke.cjs`, com um Supabase simulado). Só depois de tudo passar ele publica no GitHub Pages e, se houver o segredo `EXPO_TOKEN`, no Expo Go.
 - O `keepalive.yml` faz uma consulta leve por semana para o Supabase gratuito não pausar o projeto.
 - Erros (com tela de "Tentar de novo") e alguns eventos de uso vão para as tabelas `error_logs` e `events` do próprio Supabase, sem o conteúdo das tarefas. Consulte no SQL Editor, por exemplo:
 

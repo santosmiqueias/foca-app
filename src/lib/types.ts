@@ -58,12 +58,21 @@ export interface StudyBlock {
   deleted_at: string | null;
 }
 
+/** 'colaborativa' = qualquer membro publica prazos; 'aula' = só professores publicam atividades. */
+export type GroupKind = 'colaborativa' | 'aula';
+/** Papel na turma. Em turma de aula, 'member' é aluno. */
+export type GroupRole = 'owner' | 'member' | 'professor';
+
 export interface Group {
   id: string;
   name: string;
   code: string;
   owner_id: string;
   created_at: string;
+  /** Ausente em dados salvos antes da v3: trate como 'colaborativa'. */
+  kind?: GroupKind;
+  /** Papel do usuário logado nesta turma (vem de group_members). */
+  my_role?: GroupRole;
 }
 
 export interface GroupTask {
