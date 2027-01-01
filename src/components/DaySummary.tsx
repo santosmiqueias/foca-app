@@ -12,7 +12,7 @@ interface Props {
   upcoming: number;
 }
 
-/** Resumo sóbrio do dia: progresso no anel e três contadores em linha (cor só quando há atraso). */
+/** Resumo do dia: progresso no anel (tinta) e três contadores, cada um com a sua cor: atraso em vermelho, hoje em azul, próximos dias em violeta. */
 export function DaySummary({ doneToday, totalToday, overdue, today, upcoming, onSelect }: Props) {
   const { colors } = useAppTheme();
   const progress = totalToday > 0 ? doneToday / totalToday : 0;
@@ -24,11 +24,11 @@ export function DaySummary({ doneToday, totalToday, overdue, today, upcoming, on
         <Text variant="smallStrong" weight="semibold" numeric>{totalToday > 0 ? `${doneToday}/${totalToday}` : '—'}</Text>
       </ProgressRing>
       <View style={styles.stats}>
-        <Stat label="Atrasadas" value={overdue} color={overdue > 0 ? colors.danger : colors.text} onPress={overdue ? () => onSelect?.('overdue') : undefined} />
+        <Stat label="Atrasadas" value={overdue} color={overdue > 0 ? colors.danger : colors.textMuted} onPress={overdue ? () => onSelect?.('overdue') : undefined} />
         <View style={[styles.divider, { backgroundColor: colors.border }]} />
-        <Stat label="Hoje" value={today} color={colors.text} onPress={today ? () => onSelect?.('today') : undefined} />
+        <Stat label="Hoje" value={today} color={colors.primary} onPress={today ? () => onSelect?.('today') : undefined} />
         <View style={[styles.divider, { backgroundColor: colors.border }]} />
-        <Stat label="7 dias" value={upcoming} color={colors.text} onPress={upcoming ? () => onSelect?.('upcoming') : undefined} />
+        <Stat label="7 dias" value={upcoming} color={colors.upcoming} onPress={upcoming ? () => onSelect?.('upcoming') : undefined} />
       </View>
     </Card>
   );

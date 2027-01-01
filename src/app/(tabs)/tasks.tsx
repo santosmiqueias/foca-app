@@ -120,9 +120,9 @@ export default function Tasks() {
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips}>
           <Chip label="Tudo" selected={kind === 'todas' && !subject} onPress={() => { setKind('todas'); setSubject(null); }} />
-          <Chip label="Provas" icon="school" selected={kind === 'prova'} onPress={() => setKind(kind === 'prova' ? 'todas' : 'prova')} />
-          <Chip label="Trabalhos" icon="note" selected={kind === 'trabalho'} onPress={() => setKind(kind === 'trabalho' ? 'todas' : 'trabalho')} />
-          <Chip label="Tarefas" icon="tasks" selected={kind === 'tarefa'} onPress={() => setKind(kind === 'tarefa' ? 'todas' : 'tarefa')} />
+          <Chip label="Provas" icon="school" color={colors.kindProvaFg} selected={kind === 'prova'} onPress={() => setKind(kind === 'prova' ? 'todas' : 'prova')} />
+          <Chip label="Trabalhos" icon="note" color={colors.kindTrabalhoFg} selected={kind === 'trabalho'} onPress={() => setKind(kind === 'trabalho' ? 'todas' : 'trabalho')} />
+          <Chip label="Tarefas" icon="tasks" color={colors.kindTarefaFg} selected={kind === 'tarefa'} onPress={() => setKind(kind === 'tarefa' ? 'todas' : 'tarefa')} />
           {subjects.map((item) => (
             <Chip key={item.name} label={item.name} selected={subject === item.name} onPress={() => setSubject(subject === item.name ? null : item.name)} icon={item.color ? undefined : 'school'} color={item.color} />
           ))}
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   empty: { gap: spacing.sm, paddingVertical: spacing.xl },
-  fab: { position: 'absolute', right: spacing.xl, width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', elevation: 6, boxShadow: '0 8px 20px rgba(0,0,0,0.18)' },
+  fab: { position: 'absolute', right: spacing.xl, width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', elevation: 6, boxShadow: '0 8px 20px rgba(43,68,212,0.30)' },
   bulkBar: { position: 'absolute', left: spacing.lg, right: spacing.lg, gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, boxShadow: '0 8px 24px rgba(0,0,0,0.12)' },
   bulkActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },

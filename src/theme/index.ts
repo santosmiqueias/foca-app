@@ -2,73 +2,88 @@ import { createContext, useContext } from 'react';
 import { Platform, useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
 
 /**
- * Paleta "Grafite": identidade quase monocromática. A cor aparece só onde tem significado:
- * verde-água para tudo que é Modo Foco e cores semânticas suaves para prazo/estado.
+ * Paleta "Estojo": as cores do material de quem estuda.
+ * - Tinta: o azul da caneta esferográfica é a cor de ação (botões, aba ativa, progresso).
+ * - Marca-texto: cada tipo de tarefa tem a cor de um marca-texto (prova rosa, trabalho laranja,
+ *   tarefa amarelo), sempre junto de ícone e rótulo, nunca só pela cor.
+ * - Verde-menta: tudo que é Modo Foco. Semânticas (atraso, vence hoje) continuam com o sentido de sempre.
+ * Contraste conferido (WCAG AA): todo texto sobre o seu fundo passa de 4,5:1.
  */
 const palette = {
   light: {
-    background: '#F7F7F8',
+    background: '#F5F6FA',
     surface: '#FFFFFF',
-    surfaceAlt: '#F1F1F3',
-    border: '#E4E4E7',
-    borderStrong: '#D4D4D8',
-    text: '#18181B',
-    textSecondary: '#52525B',
-    textMuted: '#71717A',
+    surfaceAlt: '#EEF0F6',
+    border: '#E1E4EE',
+    borderStrong: '#CDD2E0',
+    text: '#171A2C',
+    textSecondary: '#4A4F63',
+    textMuted: '#676C80',
 
-    primary: '#18181B',
-    primaryPressed: '#3F3F46',
-    primarySoft: '#F1F1F3',
+    // Tinta de caneta azul
+    primary: '#2B44D4',
+    primaryPressed: '#2237AD',
+    primarySoft: '#E5E9FF',
     onPrimary: '#FFFFFF',
 
-    focus: '#0D9488',
-    focusSoft: '#DDF5F1',
+    // Modo Foco: verde-menta
+    focus: '#08805A',
+    focusSoft: '#D5F5E7',
     onFocus: '#FFFFFF',
-    onFocusSoft: '#115E59',
+    onFocusSoft: '#0A5A40',
+
+    // Próximos dias: violeta (contador "7 dias")
+    upcoming: '#6B3FD9',
 
     success: '#15803D',
     successSoft: '#E8F5EC',
     warning: '#B45309',
     warningSoft: '#FEF3E2',
-    danger: '#DC2626',
+    danger: '#D92D2D',
     dangerSoft: '#FDECEC',
-    info: '#2563EB',
-    infoSoft: '#E7EFFF',
+    info: '#2B44D4',
+    infoSoft: '#E5E9FF',
 
-    // Tipos de tarefa: tons neutros, diferenciados por ícone, rótulo e preenchimento (nunca só por cor).
-    kindProvaBg: '#18181B',
-    kindProvaFg: '#FFFFFF',
-    kindProvaBorder: '#18181B',
-    kindTrabalhoBg: 'transparent',
-    kindTrabalhoFg: '#3F3F46',
-    kindTrabalhoBorder: '#A1A1AA',
-    kindTarefaBg: '#F1F1F3',
-    kindTarefaFg: '#52525B',
-    kindTarefaBorder: '#F1F1F3',
+    // Tipos de tarefa como marca-texto (o tipo também vem no ícone e no rótulo).
+    kindProvaBg: '#FFD3E4',
+    kindProvaFg: '#9E1350',
+    kindProvaBorder: '#FFD3E4',
+    kindTrabalhoBg: '#FFE2C4',
+    kindTrabalhoFg: '#8F3A05',
+    kindTrabalhoBorder: '#FFE2C4',
+    kindTarefaBg: '#FFF0A6',
+    kindTarefaFg: '#6E4B00',
+    kindTarefaBorder: '#FFF0A6',
+    // Faixa lateral de marca-texto nos cards (decorativa: o tipo também está no ícone e no rótulo).
+    kindProvaStripe: '#FF5C9A',
+    kindTrabalhoStripe: '#FF9A3D',
+    kindTarefaStripe: '#FFD23F',
 
-    overlay: '#18181B',
-    onOverlay: '#FAFAFA',
-    skeleton: '#E9E9EC',
+    overlay: '#171A2C',
+    onOverlay: '#F5F6FA',
+    skeleton: '#E6E9F1',
   },
   dark: {
-    background: '#0B0B0D',
-    surface: '#151518',
-    surfaceAlt: '#1C1C20',
-    border: '#2A2A30',
-    borderStrong: '#3F3F46',
-    text: '#F4F4F5',
-    textSecondary: '#A1A1AA',
-    textMuted: '#8B8B94',
+    background: '#0D0F1A',
+    surface: '#161928',
+    surfaceAlt: '#1D2133',
+    border: '#2A2F45',
+    borderStrong: '#3B4160',
+    text: '#EEF0F8',
+    textSecondary: '#A9AEC4',
+    textMuted: '#8E93A8',
 
-    primary: '#F4F4F5',
-    primaryPressed: '#D4D4D8',
-    primarySoft: '#27272A',
-    onPrimary: '#18181B',
+    primary: '#9BAEFF',
+    primaryPressed: '#C3CEFF',
+    primarySoft: '#1E2550',
+    onPrimary: '#0D0F1A',
 
-    focus: '#2DD4BF',
-    focusSoft: '#0F2E2B',
-    onFocus: '#0B0B0D',
-    onFocusSoft: '#5EEAD4',
+    focus: '#3DD6A0',
+    focusSoft: '#0D3327',
+    onFocus: '#0D0F1A',
+    onFocusSoft: '#5FE3B5',
+
+    upcoming: '#B9A1FF',
 
     success: '#4ADE80',
     successSoft: '#12291A',
@@ -76,22 +91,25 @@ const palette = {
     warningSoft: '#33280F',
     danger: '#F87171',
     dangerSoft: '#3A1820',
-    info: '#60A5FA',
-    infoSoft: '#15284D',
+    info: '#9BAEFF',
+    infoSoft: '#1E2550',
 
-    kindProvaBg: '#F4F4F5',
-    kindProvaFg: '#18181B',
-    kindProvaBorder: '#F4F4F5',
-    kindTrabalhoBg: 'transparent',
-    kindTrabalhoFg: '#D4D4D8',
-    kindTrabalhoBorder: '#71717A',
-    kindTarefaBg: '#27272A',
-    kindTarefaFg: '#A1A1AA',
-    kindTarefaBorder: '#27272A',
+    kindProvaBg: '#46152C',
+    kindProvaFg: '#FF9CC4',
+    kindProvaBorder: '#46152C',
+    kindTrabalhoBg: '#432308',
+    kindTrabalhoFg: '#FFB37A',
+    kindTrabalhoBorder: '#432308',
+    kindTarefaBg: '#3A3106',
+    kindTarefaFg: '#FFE066',
+    kindTarefaBorder: '#3A3106',
+    kindProvaStripe: '#FF7AB0',
+    kindTrabalhoStripe: '#FFA862',
+    kindTarefaStripe: '#FFD84D',
 
-    overlay: '#F4F4F5',
-    onOverlay: '#18181B',
-    skeleton: '#202025',
+    overlay: '#EEF0F8',
+    onOverlay: '#171A2C',
+    skeleton: '#1F2336',
   },
 } as const;
 
@@ -139,8 +157,8 @@ function makeShadows(dark: boolean) {
   if (dark) return { none, sm: none, md: { boxShadow: '0 8px 24px rgba(0,0,0,0.45)' } as ViewStyle };
   return {
     none,
-    sm: { boxShadow: '0 1px 2px rgba(24,24,27,0.05)' } as ViewStyle,
-    md: { boxShadow: '0 8px 24px rgba(24,24,27,0.12)' } as ViewStyle,
+    sm: { boxShadow: '0 1px 2px rgba(23,26,44,0.05)' } as ViewStyle,
+    md: { boxShadow: '0 8px 24px rgba(23,26,44,0.12)' } as ViewStyle,
   };
 }
 

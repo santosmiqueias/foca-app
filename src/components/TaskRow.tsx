@@ -54,6 +54,9 @@ export const TaskRow = memo(function TaskRow({ task, onToggle, onPostpone, onDel
     ...(onDelete ? [{ name: 'delete', label: 'Excluir' }] : []),
   ];
 
+  // Faixa de marca-texto na cor do tipo (prova rosa, trabalho laranja, tarefa amarelo); apagada quando concluída.
+  const stripe = task.done ? colors.border : { prova: colors.kindProvaStripe, trabalho: colors.kindTrabalhoStripe, tarefa: colors.kindTarefaStripe }[task.kind];
+
   return (
     <ReanimatedSwipeable
       ref={swipeRef}
@@ -97,7 +100,7 @@ export const TaskRow = memo(function TaskRow({ task, onToggle, onPostpone, onDel
           if (event.nativeEvent.actionName === 'postpone') onPostpone?.(task);
           if (event.nativeEvent.actionName === 'delete') onDelete?.(task);
         }}
-        style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.surfaceAlt : colors.surface, borderColor: colors.border }]}>
+        style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.surfaceAlt : colors.surface, borderColor: colors.border, borderLeftColor: stripe }]}>
         <Pressable
           onPress={() => onToggle(task)}
           hitSlop={8}
@@ -179,7 +182,7 @@ function ActionButton({ label, icon, bg, fg, onPress, progress }: {
 
 const styles = StyleSheet.create({
   swipeContainer: { borderRadius: radius.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md, paddingRight: spacing.lg, paddingLeft: spacing.xs, borderRadius: radius.md, borderWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md, paddingRight: spacing.lg, paddingLeft: spacing.xs, borderRadius: radius.md, borderWidth: 1, borderLeftWidth: 5 },
   checkHit: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, gap: 6 },

@@ -6,7 +6,7 @@ import { Icon, Text, type IconName } from './ui';
 
 const kindIcons: Record<TaskKind, IconName> = { prova: 'school', trabalho: 'note', tarefa: 'checkOutline' };
 
-/** Tipo da tarefa: prova = preenchido, trabalho = contornado, tarefa = neutro suave. Sempre com ícone + rótulo. */
+/** Tipo da tarefa como marca-texto: prova rosa, trabalho laranja, tarefa amarelo. Sempre com ícone + rótulo. */
 export function KindBadge({ kind }: { kind: TaskKind }) {
   const { colors } = useAppTheme();
   const look = {

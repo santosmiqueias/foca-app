@@ -1,4 +1,6 @@
-# Tela Hoje — redesign (paleta Grafite)
+# Tela Hoje — redesign (paleta Estojo)
+
+> **Janeiro de 2027:** a paleta Grafite (quase monocromática) virou **Estojo**, com as cores do material de quem estuda: azul de caneta para ações, marca-texto para os tipos de tarefa (prova rosa, trabalho laranja, tarefa amarelo, numa faixa à esquerda de cada card) e verde-menta para o Modo Foco. No resumo do dia, atraso fica em vermelho, hoje em azul e os próximos 7 dias em violeta. A hierarquia abaixo continua valendo.
 
 ## Hierarquia, de cima para baixo
 
@@ -16,7 +18,7 @@
 **Carregamento:** esqueleto que pulsa (respeita "reduzir movimento"). **Puxar para atualizar** sincroniza com o Supabase.
 
 ## Tokens (src/theme/index.ts)
-- `palette.light` / `palette.dark`: Grafite + verde-água do foco + semânticas suaves + `kind*` por tipo + `overlay` (toast) + `skeleton`.
+- `palette.light` / `palette.dark`: Estojo: tinta (`primary`), verde-menta do foco, `upcoming` (violeta), semânticas, `kind*` por tipo (fundo, texto e faixa `kind*Stripe`), `overlay` (toast) e `skeleton`.
 - `fonts`: Inter 400/500/600/700/800 (expo-font). Sempre `fontFamily`, nunca `fontWeight`, para funcionar no Android.
 - `type`: hero 32 · title 24 · heading 18 · body 16 · bodyStrong 16 · small 14 · smallStrong 14 · caption 12, com lineHeight e letterSpacing.
 - `tabular`: `fontVariant: ['tabular-nums']`.
