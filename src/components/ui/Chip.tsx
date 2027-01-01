@@ -9,7 +9,7 @@ interface ChipProps {
   selected?: boolean;
   onPress: () => void;
   icon?: IconName;
-  /** Cor de destaque quando selecionado (padrão: grafite). */
+  /** Cor de destaque quando selecionado (padrão: azul de caneta, `primary`). */
   color?: string;
   accessibilityHint?: string;
 }
