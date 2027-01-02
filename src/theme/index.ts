@@ -2,114 +2,123 @@ import { createContext, useContext } from 'react';
 import { Platform, useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
 
 /**
- * Paleta "Estojo": as cores do material de quem estuda.
- * - Tinta: o azul da caneta esferográfica é a cor de ação (botões, aba ativa, progresso).
- * - Marca-texto: cada tipo de tarefa tem a cor de um marca-texto (prova rosa, trabalho laranja,
- *   tarefa amarelo), sempre junto de ícone e rótulo, nunca só pela cor.
- * - Verde-menta: tudo que é Modo Foco. Semânticas (atraso, vence hoje) continuam com o sentido de sempre.
- * Contraste conferido (WCAG AA): todo texto sobre o seu fundo passa de 4,5:1.
+ * Identidade visual do StudyTask (projeto irmão do Foca), adaptada para o app:
+ * - Índigo como cor de ação e violeta como acento (botões, aba ativa, progresso, selos).
+ * - Cada tarefa tem uma faixa à esquerda pela situação do prazo: vermelho atrasada,
+ *   laranja vence hoje ou em até 3 dias, azul no prazo, verde concluída.
+ * - Indicadores com ícone num quadrado de fundo suave, na cor do que medem.
+ * Contraste (WCAG AA): onde a cor do StudyTask ficava abaixo de 4,5:1 em texto, o texto usa um
+ * tom mais escuro (laranja, verde, cinza) e a cor original fica só em faixas e ícones.
  */
 const palette = {
   light: {
-    background: '#F5F6FA',
+    background: '#F6F7FB',
     surface: '#FFFFFF',
-    surfaceAlt: '#EEF0F6',
-    border: '#E1E4EE',
-    borderStrong: '#CDD2E0',
-    text: '#171A2C',
-    textSecondary: '#4A4F63',
-    textMuted: '#676C80',
+    surfaceAlt: '#EEF1F8',
+    border: '#E4E8F1',
+    borderStrong: '#D3D9E6',
+    text: '#0F172A',
+    textSecondary: '#475569',
+    textMuted: '#5B6880',
 
-    // Tinta de caneta azul
-    primary: '#2B44D4',
-    primaryPressed: '#2237AD',
-    primarySoft: '#E5E9FF',
+    primary: '#4F46E5',
+    primaryPressed: '#4338CA',
+    primarySoft: '#EEF0FF',
     onPrimary: '#FFFFFF',
+    primaryText: '#4338CA',
+    accent: '#7C3AED',
 
-    // Modo Foco: verde-menta
-    focus: '#08805A',
-    focusSoft: '#D5F5E7',
+    // Modo Foco: verde do StudyTask, um tom mais escuro para o texto branco passar no contraste.
+    focus: '#047857',
+    focusSoft: '#E7F8F1',
     onFocus: '#FFFFFF',
-    onFocusSoft: '#0A5A40',
+    onFocusSoft: '#065F46',
 
-    // Próximos dias: violeta (contador "7 dias")
-    upcoming: '#6B3FD9',
+    // Próximos dias (contador "7 dias"): azul "no prazo".
+    upcoming: '#2563EB',
 
-    success: '#15803D',
-    successSoft: '#E8F5EC',
+    success: '#047857',
+    successSoft: '#E7F8F1',
     warning: '#B45309',
-    warningSoft: '#FEF3E2',
-    danger: '#D92D2D',
+    warningSoft: '#FFF4E2',
+    danger: '#DC2626',
     dangerSoft: '#FDECEC',
-    info: '#2B44D4',
-    infoSoft: '#E5E9FF',
+    info: '#2563EB',
+    infoSoft: '#E8F0FF',
 
-    // Tipos de tarefa como marca-texto (o tipo também vem no ícone e no rótulo).
-    kindProvaBg: '#FFD3E4',
-    kindProvaFg: '#9E1350',
-    kindProvaBorder: '#FFD3E4',
-    kindTrabalhoBg: '#FFE2C4',
-    kindTrabalhoFg: '#8F3A05',
-    kindTrabalhoBorder: '#FFE2C4',
-    kindTarefaBg: '#FFF0A6',
-    kindTarefaFg: '#6E4B00',
-    kindTarefaBorder: '#FFF0A6',
-    // Faixa lateral de marca-texto nos cards (decorativa: o tipo também está no ícone e no rótulo).
-    kindProvaStripe: '#FF5C9A',
-    kindTrabalhoStripe: '#FF9A3D',
-    kindTarefaStripe: '#FFD23F',
+    // Faixa lateral pela situação do prazo (decorativa: a situação também vem escrita).
+    dueOverdue: '#DC2626',
+    dueSoon: '#D97706',
+    dueLater: '#2563EB',
+    dueDone: '#059669',
 
-    overlay: '#171A2C',
-    onOverlay: '#F5F6FA',
-    skeleton: '#E6E9F1',
+    // Selos de tipo, em pílula suave como os do StudyTask (sempre com ícone + rótulo).
+    kindProvaBg: '#EEF0FF',
+    kindProvaFg: '#4338CA',
+    kindProvaBorder: '#EEF0FF',
+    kindTrabalhoBg: '#F3EEFF',
+    kindTrabalhoFg: '#6D28D9',
+    kindTrabalhoBorder: '#F3EEFF',
+    kindTarefaBg: '#EEF1F8',
+    kindTarefaFg: '#475569',
+    kindTarefaBorder: '#EEF1F8',
+
+    overlay: '#0F172A',
+    onOverlay: '#F6F7FB',
+    skeleton: '#E7EAF3',
   },
   dark: {
-    background: '#0D0F1A',
-    surface: '#161928',
-    surfaceAlt: '#1D2133',
-    border: '#2A2F45',
-    borderStrong: '#3B4160',
-    text: '#EEF0F8',
-    textSecondary: '#A9AEC4',
-    textMuted: '#8E93A8',
+    background: '#0B1020',
+    surface: '#121A30',
+    surfaceAlt: '#17203A',
+    border: '#222C47',
+    borderStrong: '#2E3A5A',
+    text: '#E8ECF6',
+    textSecondary: '#A9B4CC',
+    textMuted: '#8592B0',
 
-    primary: '#9BAEFF',
-    primaryPressed: '#C3CEFF',
-    primarySoft: '#1E2550',
-    onPrimary: '#0D0F1A',
+    primary: '#7C74FF',
+    primaryPressed: '#918AFF',
+    primarySoft: '#1E2250',
+    // Texto escuro sobre o índigo claro: branco daria só 3,6:1.
+    onPrimary: '#0B1020',
+    primaryText: '#A9A4FF',
+    accent: '#A78BFA',
 
-    focus: '#3DD6A0',
-    focusSoft: '#0D3327',
-    onFocus: '#0D0F1A',
-    onFocusSoft: '#5FE3B5',
+    focus: '#34D399',
+    focusSoft: '#0F2E27',
+    onFocus: '#0B1020',
+    onFocusSoft: '#6EE7B7',
 
-    upcoming: '#B9A1FF',
+    upcoming: '#60A5FA',
 
-    success: '#4ADE80',
-    successSoft: '#12291A',
+    success: '#34D399',
+    successSoft: '#0F2E27',
     warning: '#FBBF24',
-    warningSoft: '#33280F',
+    warningSoft: '#33270F',
     danger: '#F87171',
-    dangerSoft: '#3A1820',
-    info: '#9BAEFF',
-    infoSoft: '#1E2550',
+    dangerSoft: '#3A1720',
+    info: '#60A5FA',
+    infoSoft: '#14264A',
 
-    kindProvaBg: '#46152C',
-    kindProvaFg: '#FF9CC4',
-    kindProvaBorder: '#46152C',
-    kindTrabalhoBg: '#432308',
-    kindTrabalhoFg: '#FFB37A',
-    kindTrabalhoBorder: '#432308',
-    kindTarefaBg: '#3A3106',
-    kindTarefaFg: '#FFE066',
-    kindTarefaBorder: '#3A3106',
-    kindProvaStripe: '#FF7AB0',
-    kindTrabalhoStripe: '#FFA862',
-    kindTarefaStripe: '#FFD84D',
+    dueOverdue: '#F87171',
+    dueSoon: '#FBBF24',
+    dueLater: '#60A5FA',
+    dueDone: '#34D399',
 
-    overlay: '#EEF0F8',
-    onOverlay: '#171A2C',
-    skeleton: '#1F2336',
+    kindProvaBg: '#1E2250',
+    kindProvaFg: '#A9A4FF',
+    kindProvaBorder: '#1E2250',
+    kindTrabalhoBg: '#261A4A',
+    kindTrabalhoFg: '#C4B5FD',
+    kindTrabalhoBorder: '#261A4A',
+    kindTarefaBg: '#17203A',
+    kindTarefaFg: '#A9B4CC',
+    kindTarefaBorder: '#17203A',
+
+    overlay: '#E8ECF6',
+    onOverlay: '#0F172A',
+    skeleton: '#1A2340',
   },
 } as const;
 
@@ -118,21 +127,24 @@ export type ThemeColors = { [K in keyof typeof palette.light]: string };
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;
 
-/** Famílias carregadas com expo-font em src/app/_layout.tsx (Inter). Use fontFamily, não fontWeight. */
+/** Famílias carregadas com expo-font em src/app/_layout.tsx: Inter no texto e Plus Jakarta Sans nos títulos (como no StudyTask). Use fontFamily, não fontWeight. */
 export const fonts = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
   extrabold: 'Inter_800ExtraBold',
+  displaySemibold: 'PlusJakartaSans_600SemiBold',
+  displayBold: 'PlusJakartaSans_700Bold',
+  displayExtrabold: 'PlusJakartaSans_800ExtraBold',
 } as const;
 
 export type FontWeightName = keyof typeof fonts;
 
 export const type = {
-  hero: { fontFamily: fonts.extrabold, fontSize: 32, lineHeight: 38, letterSpacing: -0.9 },
-  title: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.5 },
-  heading: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
+  hero: { fontFamily: fonts.displayExtrabold, fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
+  title: { fontFamily: fonts.displayExtrabold, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
+  heading: { fontFamily: fonts.displayBold, fontSize: 18, lineHeight: 24, letterSpacing: -0.3 },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
   bodyStrong: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, letterSpacing: -0.1 },
   small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
@@ -157,8 +169,8 @@ function makeShadows(dark: boolean) {
   if (dark) return { none, sm: none, md: { boxShadow: '0 8px 24px rgba(0,0,0,0.45)' } as ViewStyle };
   return {
     none,
-    sm: { boxShadow: '0 1px 2px rgba(23,26,44,0.05)' } as ViewStyle,
-    md: { boxShadow: '0 8px 24px rgba(23,26,44,0.12)' } as ViewStyle,
+    sm: { boxShadow: '0 1px 2px rgba(15,23,42,0.05)' } as ViewStyle,
+    md: { boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -8px rgba(15,23,42,0.10)' } as ViewStyle,
   };
 }
 

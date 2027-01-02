@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   empty: { gap: spacing.sm, paddingVertical: spacing.xl },
-  fab: { position: 'absolute', right: spacing.xl, width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', elevation: 6, boxShadow: '0 8px 20px rgba(43,68,212,0.30)' },
+  fab: { position: 'absolute', right: spacing.xl, width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', elevation: 6, boxShadow: '0 10px 24px -6px rgba(79,70,229,0.45)' },
   bulkBar: { position: 'absolute', left: spacing.lg, right: spacing.lg, gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, boxShadow: '0 8px 24px rgba(0,0,0,0.12)' },
   bulkActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },

@@ -63,7 +63,7 @@ src/
     notifications.ts   # agenda/cancela de acordo com o plano (reconciliação)
     monitoring.ts      # erros e eventos de uso (tabelas do Supabase)
   providers/           # Auth, Settings (preferências na conta), Data (cache + fila + sync), Undo
-  theme/               # paleta Estojo, Inter, espaçamentos, sombras, animações
+  theme/               # identidade do StudyTask (índigo, Inter + Plus Jakarta Sans), espaçamentos, sombras, animações
 supabase/migrations/   # tabelas, RLS, funções (exclusão de conta, turmas)
 e2e/                   # teste de ponta a ponta e capturas de tela (Supabase simulado)
 docs/                  # auditoria, decisões de design e capturas de tela

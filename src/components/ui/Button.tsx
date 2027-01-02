@@ -45,6 +45,8 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
         styles.base,
         size === 'lg' ? styles.lg : styles.md,
         { backgroundColor: pressed ? palette.pressed : palette.bg, borderColor: palette.border, opacity: inactive ? 0.5 : 1 },
+        // Sombra na cor do botão principal, como no StudyTask.
+        variant === 'primary' && !inactive && { boxShadow: `0 8px 20px -8px ${colors.primary}` },
         style,
       ]}>
       {loading ? (

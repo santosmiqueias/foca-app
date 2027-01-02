@@ -1,6 +1,6 @@
-# Tela Hoje — redesign (paleta Estojo)
+# Tela Hoje — redesign (identidade StudyTask)
 
-> **Janeiro de 2027:** a paleta Grafite (quase monocromática) virou **Estojo**, com as cores do material de quem estuda: azul de caneta para ações, marca-texto para os tipos de tarefa (prova rosa, trabalho laranja, tarefa amarelo, numa faixa à esquerda de cada card) e verde-menta para o Modo Foco. No resumo do dia, atraso fica em vermelho, hoje em azul e os próximos 7 dias em violeta. A hierarquia abaixo continua valendo.
+> **Janeiro de 2027:** o Foca adotou a identidade visual do **StudyTask**, o projeto irmão em React: índigo `#4F46E5` para ações com violeta de acento, títulos em Plus Jakarta Sans e texto em Inter, indicadores coloridos e uma faixa à esquerda de cada tarefa pela situação do prazo (vermelho atrasada, laranja vence logo, azul no prazo, verde concluída). Onde uma cor do StudyTask ficava abaixo de 4,5:1 em texto, o app usa um tom mais escuro e deixa a cor original para faixas e ícones. A hierarquia abaixo continua valendo.
 
 ## Hierarquia, de cima para baixo
 
@@ -18,7 +18,7 @@
 **Carregamento:** esqueleto que pulsa (respeita "reduzir movimento"). **Puxar para atualizar** sincroniza com o Supabase.
 
 ## Tokens (src/theme/index.ts)
-- `palette.light` / `palette.dark`: Estojo: tinta (`primary`), verde-menta do foco, `upcoming` (violeta), semânticas, `kind*` por tipo (fundo, texto e faixa `kind*Stripe`), `overlay` (toast) e `skeleton`.
+- `palette.light` / `palette.dark`: índigo (`primary`, `primaryText`, `accent`), verde do foco, `upcoming`, semânticas, `due*` (faixa pela situação do prazo), `kind*` por tipo, `overlay` (toast) e `skeleton`.
 - `fonts`: Inter 400/500/600/700/800 (expo-font). Sempre `fontFamily`, nunca `fontWeight`, para funcionar no Android.
 - `type`: hero 32 · title 24 · heading 18 · body 16 · bodyStrong 16 · small 14 · smallStrong 14 · caption 12, com lineHeight e letterSpacing.
 - `tabular`: `fontVariant: ['tabular-nums']`.
